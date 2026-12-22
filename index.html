@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>派遣女醫 X 經典台詞 200 選（完整版 001–200）</title>
+  <title>日劇日語學習室</title>
   <!-- iOS / iPadOS PWA 全螢幕 App 設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="派遣女醫X">
+  <meta name="apple-mobile-web-app-title" content="日劇日語">
   <meta name="theme-color" content="#070d19">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -307,24 +307,25 @@
       }
     }
   </style>
+<link rel="stylesheet" href="study.css">
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
 
   <dialog id="infoDialog" aria-labelledby="infoTitle" class="no-print w-[min(92vw,28rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70">
     <section class="p-5 sm:p-6">
       <div class="flex items-start justify-between gap-4">
-        <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">派遣女醫 X 經典台詞</h2></div>
+        <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">日劇日語學習室</h2></div>
         <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
       </div>
-      <p class="mt-3 text-sm leading-6 text-slate-300">200 句日文、假名、中文解說與語音跟讀。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 為主題選句，未逐集核對。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
       <div class="mt-4 flex gap-2">
         <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
         <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-190828</span></div>
-        <div>建置時間：2026-12-22 19:08:28（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-192417</span></div>
+        <div>建置時間：2026-12-22 19:24:17（台北）</div>
       </div>
     </section>
   </dialog>
@@ -340,14 +341,19 @@
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
     </div>
   </header>
-  <section class="cover no-print">
-    <img src="./doctor-x.jpg" alt="白袍女主角大門未知子與手術室無影燈" fetchpriority="high">
-    <div>
-      <h1>Doctor-<em>X</em><small>派遣女醫 X</small></h1>
-      <strong>日語學習 · 經典台詞 200 選</strong>
-      <p>醫療・職場・生活會話</p>
-    </div>
+  <section id="library" class="no-print" aria-label="劇集書架">
+    <div class="library-title"><h1>日劇日語學習室</h1><span>選擇劇集 · 點 <b>📖</b> 深入學習</span></div>
+    <div id="shelf"></div>
+    <div id="courseBar"><h2 id="courseTitle"></h2><button id="resumeStudy"></button></div>
+    <div id="saveWarning" hidden role="alert">此瀏覽器無法儲存進度，本次紀錄只會保留到關閉網頁。</div>
   </section>
+  <dialog id="lesson" class="no-print" aria-labelledby="lessonName">
+    <div class="lesson-head"><h2 id="lessonName">深入學習</h2><button aria-label="關閉深入學習" id="dismiss">×</button></div>
+    <section id="lessonBody"></section>
+    <div class="lesson-controls">
+      <button id="previous">上一句</button><button id="mark"></button><button id="following">下一句</button>
+    </div>
+  </dialog>
   <div class="study-tools no-print">
     <!-- 第一排：篇幅切換頁籤 -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
@@ -422,7 +428,7 @@
 
         <button id="printPdfBtn" type="button"
           class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-lg shadow-rose-950/50 transition cursor-pointer">
-          列印 / 儲存 PDF（自動分 4 頁）
+          列印 / 儲存 PDF
         </button>
       </div>
 
@@ -453,7 +459,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-190828 · 建置時間 2026-12-22 19:08:28（台北）
+    Build ID DXJA-20261222-192417 · 建置時間 2026-12-22 19:24:17（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -461,11 +467,12 @@
     <span id="toastText">已複製</span>
   </div>
 
+  <script src="courses.js"></script>
   <script>
     // =========================================================================
     // 4 篇海報主題設定與副標金句
     // =========================================================================
-    const PARTS = [
+    const doctorParts = [
       {
         part: 1,
         themeClass: "theme-part-1",
@@ -735,7 +742,8 @@
     }
 
     // 整理完整資料結構
-    const QUOTES = RAW_QUOTES.map(([part, id, rawJp, zh, tag]) => ({
+    const toQuote = ([part, id, rawJp, zh, tag, lesson]) => ({
+      lesson,
       part,
       id,
       rawJp,
@@ -744,7 +752,7 @@
       readings: getAllReadings(rawJp),
       zh,
       tag
-    }));
+    });
 
     // =========================================================================
     // 狀態管理
@@ -788,6 +796,7 @@
       stopButton.disabled = !utterance;
       progress.textContent = utterance ? '#' + current.id + ' · ' + pass + '/' + repeats.value + (skip ? ' → 下一句' : '') : '';
       postersRoot.querySelector('.playing')?.classList.remove('playing');
+      if (lessonDialog.open) el('audioOff').textContent=utterance?'■ 停止 '+pass+'/'+repeats.value:'■ 停止';
       if (utterance) document.getElementById('quote-' + current.id)?.classList.add('playing');
     }
 
@@ -871,7 +880,7 @@
         if (!match || match[1] <= document.getElementById('buildId').textContent.trim()) return;
         newerBuild = true;
         refreshButton.textContent = '↻ 更新';
-        if (utterance || document.hidden || searchInput.value || infoDialog.open) {
+        if (lessonDialog.open || utterance || document.hidden || searchInput.value || infoDialog.open) {
           showToast('有新版，點右上角 ↻ 更新');
         } else refreshButton.click();
       } catch {
@@ -988,7 +997,15 @@
       copyBtn.textContent = '📋';
       copyBtn.addEventListener('click', () => copyQuote(item));
 
-      actions.appendChild(speakBtn);
+      jpDiv.lang = 'ja';
+      const book = document.createElement('button');
+      book.title = '深入學習';
+      book.className = 'book';
+      book.setAttribute('aria-label', '深入學習 #' + item.id);
+      book.textContent = '📖';
+      book.onclick = () => openLesson(item);
+      card.classList.toggle('mastered', learned.has(item.id));
+      actions.append(book, speakBtn);
       actions.appendChild(copyBtn);
 
       card.appendChild(badge);
@@ -1028,12 +1045,12 @@
         header.className = 'text-center pb-6 mb-6 border-b border-slate-800/90';
         header.innerHTML = `
           <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 text-xs font-semibold tracking-widest mb-3">
-            <span>DOCTOR-X 〜外科医・大門未知子〜</span>
+            <span>${course.title}</span>
             <span class="text-slate-600">|</span>
-            <span class="text-white">第 ${partMeta.part} 篇 / 共 4 篇</span>
+            <span class="text-white">第 ${partMeta.part} 篇 / 共 ${PARTS.length} 篇</span>
           </div>
           <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight mb-3.5">
-            派遣女醫<span class="brand-x">X</span>經典台詞 200 選
+            ${course.title} · ${QUOTES.length} 句
           </h1>
           <div class="sheet-banner-pill inline-block px-4 sm:px-5 py-1.5 rounded-full text-white text-xs sm:text-base font-bold tracking-wide mb-2.5">
             ${partMeta.title}
@@ -1069,7 +1086,7 @@
         const footer = document.createElement('div');
         footer.className = 'mt-8 pt-5 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 font-medium';
         footer.innerHTML = `
-          <div>派遣女醫 X 經典台詞 200 選・典藏版 · 【第 ${partMeta.part} 篇 / 共 4 篇】(${partMeta.range})</div>
+          <div>${course.title} · ${QUOTES.length} 句 · 【第 ${partMeta.part} 篇 / 共 ${PARTS.length} 篇】(${partMeta.range})</div>
           <div class="text-slate-300 font-semibold">${partMeta.footerRight}</div>
         `;
 
@@ -1082,7 +1099,7 @@
       updatePlayer();
       matchCount.textContent = `${totalMatched} 句`;
       emptyState.classList.toggle('hidden', totalMatched > 0);
-      quickJumpNav.classList.toggle('hidden', activeTab !== 'all');
+      quickJumpNav.style.display = course.key === 'dx' && activeTab === 'all' ? '' : 'none';
     }
 
     // 套用字級縮放
@@ -1166,8 +1183,123 @@
       status.textContent = '網址已複製，可以傳給朋友。';
     });
 
-    // 初始化渲染
-    renderPosters();
+    const el = id => document.getElementById(id);
+    const lessonDialog = el('lesson');
+    const courses = [
+      {key:'dx', title:'Doctor-X', subtitle:'派遣女醫 X · 主題選句', image:'doctor-x.jpg',
+       parts:doctorParts, quotes:RAW_QUOTES.map(row=>toQuote([...row,materials.dx[row[1]]))},
+      {key:'cafe',title:'雨宿咖啡館',subtitle:'原創短劇 · 咖啡店會話',image:'cafe.jpg',
+       parts:['雨天初遇','再次相遇'].map((title,i)=>({
+         part:i+1,themeClass:'theme-part-2',title:'第 '+(i+1)+' 幕 · '+title,
+         range:i?'011–020':'001–010',subtitle:'雨宿り喫茶店',footerRight:title
+       })),quotes:materials.cafe.map(toQuote)}
+    ];
+    let course, PARTS, QUOTES, learned, selected;
+    for (const c of courses) {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('drama-progress-'+c.key)) || {}; }
+      catch { el('saveWarning').hidden=false; }
+      c.done = new Set(c.quotes.filter(q=>Array.isArray(saved.done)&&saved.done.includes(q.id)).map(q=>q.id));
+      c.last = c.quotes.find(q=>q.id===saved.last);
+      const tile = document.createElement('button');
+      tile.className='tile';
+      tile.innerHTML='<img alt="" src="'+c.image+'"><div><h2>'+c.title+'</h2><p>'+c.subtitle+'</p><span></span><progress max="'+c.quotes.length+'"></progress></div>';
+      tile.onclick=()=>{if(course!==c) choose(c)};
+      el('shelf').append(tile);
+      c.tile=tile;
+    }
+    function paintProgress() {
+      for(const c of courses) {
+        c.tile.setAttribute('aria-pressed',String(c===course));
+        c.tile.querySelector('span').textContent='已學 '+c.done.size+' / '+c.quotes.length+' 句';
+        c.tile.querySelector('progress').value=c.done.size;
+      }
+      el('resumeStudy').textContent=course.last?'繼續學習 #'+course.last.id+' →':'開始學習 →';
+    }
+    function saveProgress() {
+      try { localStorage.setItem('drama-progress-'+course.key,JSON.stringify({done:[...learned],last:course.last.id})); }
+      catch {el('saveWarning').hidden=false;}
+      paintProgress();
+    }
+    function choose(c) {
+      stopSpeech();
+      current=null;
+      try { localStorage.setItem('last-drama',c.key); } catch { el('saveWarning').hidden=false; }
+      course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
+      searchInput.value=''; activeTab='all';
+      document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+        btn.hidden=i>PARTS.length;
+        btn.textContent=i?'第 '+i+(c.key==='dx'?' 篇':' 幕'):'全部 '+QUOTES.length+' 句';
+        btn.classList.toggle('active',!i);
+      });
+      el('courseTitle').textContent=c.title;
+      const url=new URL(location.href);
+      url.searchParams.set('drama',c.key);
+      url.hash='';
+      history.replaceState(null,'',url);
+      shareUrl.value=url.href;
+      paintProgress();
+      renderPosters();
+    }
+    el('resumeStudy').onclick=()=>{
+      activeTab='all';searchInput.value='';
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='all'));
+      renderPosters();
+      openLesson(course.last||QUOTES[0]);
+    };
+    function paintMark() {
+      const done=learned.has(selected.id);
+      el('mark').textContent=done?'✓ 已學 · 取消':'標記已學';
+      el('mark').setAttribute('aria-pressed',String(done));
+      el('quote-'+selected.id)?.classList.toggle('mastered',done);
+    }
+    el('mark').onclick=()=>{
+      if(learned.has(selected.id)) learned.delete(selected.id);
+      else learned.add(selected.id);
+      paintMark();saveProgress();
+    };
+    function openLesson(item) {
+      stopSpeech();
+      selected=item;
+      course.last=item;
+      saveProgress();
+      const [level,vocab,grammar,usage,example,translation]=item.lesson;
+      el('lessonName').textContent=course.title+' · #'+item.id+' 深入學習';
+      const body=el('lessonBody');
+      body.innerHTML='<div class="level"></div><div class="jp-line" lang="ja">'+item.rubyHtml+'</div><p></p><button id="lineAudio">▶ 原句跟讀</button><button id="audioOff">■ 停止</button>';
+      body.firstChild.textContent='JLPT '+level+'（估計） · '+item.tag;
+      body.querySelector('p').textContent=item.zh;
+      for(const [label,value] of [['重點單字',vocab],['文法解析',grammar],['使用情境',usage],['延伸例句',translation]]) {
+        const title=document.createElement('h3');
+        title.textContent=label;
+        body.append(title);
+        if(label==='延伸例句') {
+          const jp=document.createElement('div');
+          jp.className='jp-line';jp.lang='ja';jp.innerHTML=convertToRuby(example);body.append(jp);
+        }
+        const p=document.createElement('p');p.textContent=value;body.append(p);
+      }
+      const ex=document.createElement('button');ex.textContent='▶ 例句跟讀';body.append(ex);
+      el('lineAudio').onclick=()=>{stopSpeech();play(item)};
+      ex.onclick=()=>{stopSpeech();play({...item,plainJp:getPlainJapanese(example)})};
+      el('audioOff').onclick=stopSpeech;
+      const list=getVisibleQuotes(),i=list.indexOf(item);
+      el('previous').disabled=i<=0;el('following').disabled=i>=list.length-1;
+      el('previous').onclick=()=>openLesson(list[i-1]);
+      el('following').onclick=()=>openLesson(list[i+1]);
+      paintMark();
+      if(!lessonDialog.open) lessonDialog.showModal();
+      body.scrollTop=0;
+    }
+    el('dismiss').onclick=()=>lessonDialog.close();
+    lessonDialog.onclose=()=>{stopSpeech();current=selected};
+    lessonDialog.onclick=e=>{if(e.target===lessonDialog) lessonDialog.close()};
+    let initialDrama = new URL(location.href).searchParams.get('drama');
+    if (!initialDrama) {
+      try { initialDrama = localStorage.getItem('last-drama'); } catch {}
+    }
+    choose(courses.find(c=>c.key===initialDrama)||courses[0]);
+
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
 </body>

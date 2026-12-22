@@ -1,0 +1,52 @@
+#library{max-width:1320px;margin:auto;background:#081e35;color:white;padding:10px 18px 0}
+.library-title,#courseBar,.lesson-head,.lesson-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.library-title h1{font-size:clamp(21px,3vw,32px);font-weight:800;letter-spacing:.04em}
+.library-title span{color:#b7d0e5;font-size:14px}
+#shelf{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.tile{position:relative;overflow:hidden;border-radius:15px;isolation:isolate;text-align:left;border:2px solid #38516a;min-height:170px;aspect-ratio:2.8;width:100%;background:#061325}
+.tile[aria-pressed=true]{border-color:#54e7cf}
+.tile img,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left;z-index:-2}
+.tile:after{content:"";background:linear-gradient(90deg,transparent 15%,#031229a1 40%,#041227ee);z-index:-1}
+.tile:last-child:after{background:linear-gradient(90deg,transparent,#211611db 40%,#2116119c)}
+.tile>div{margin-left:36%;padding:10px 6% 10px 0}
+.tile h2{font:700 clamp(24px,3vw,46px) Georgia,serif;line-height:1.3}
+.tile p,.tile span{font-size:14px;color:#e4efff}
+.tile span{display:block;margin-top:14px}
+.tile progress{display:block;margin-top:6px;width:100%;height:7px;accent-color:#5eead4}
+#courseTitle{font-size:20px;font-weight:700}
+#resumeStudy,.lesson-controls button,#lessonBody button{padding:9px 14px;background:#17566c;color:white;border-radius:12px;font-weight:600;min-height:44px}
+#resumeStudy{background:#125854;color:#afffef}
+#saveWarning{color:#ffd18c}
+.quote-card .book{background:#d6f4f0;border-color:#93c9c4}
+.quote-card.mastered .quote-badge{background:#087466}
+.quote-card.mastered .quote-badge:before{content:"✓"}
+#lesson{margin:auto;padding:0;width:min(94vw,610px);max-height:88vh;max-height:88dvh;border-radius:20px;color:#142f4c;background:#fff;box-shadow:0 20px 70px #0006}
+#lesson[open]{display:flex;flex-direction:column}
+#lesson::backdrop{background:#021428ad;backdrop-filter:blur(4px)}
+.lesson-head{background:#0b2844;color:white;font-weight:700;padding:8px 14px 8px 20px}
+#dismiss{width:44px;height:44px;font-size:26px}
+#lessonBody{padding:20px;overflow:auto;overscroll-behavior:contain;line-height:1.75}
+#lessonBody .level{color:#8b2150;font-size:14px;font-weight:600}
+#lessonBody .jp-line{font-size:1.25rem;color:#10243d;margin-top:8px}
+#lessonBody rt{color:#225679}
+#lessonBody h3{font-size:15px;color:#086964;font-weight:bold;margin:16px 0 4px;padding-top:10px;border-top:1px solid #d5e3eb}
+#lessonBody button{margin:10px 8px 0 0;background:#e5f2fa;color:#124669;font-size:14px}
+.lesson-controls{padding:12px;background:#f0f6fa}
+.lesson-controls button{padding:8px;background:transparent;color:#174668;font-size:14px}
+.lesson-controls button:disabled{opacity:.35}
+#lesson #mark{background:#087466;color:white}
+#lesson #mark[aria-pressed=true]{color:#066054;background:#cef4ec}
+@media(max-width:740px){
+ #library{padding:8px}
+ #shelf{gap:7px;margin:9px 0}
+ .tile{min-height:190px;aspect-ratio:auto}
+ .tile img{height:48%;object-position:15% center}
+ .tile:last-child img{object-position:24% center}
+ .tile:after,.tile:last-child:after{background:linear-gradient(transparent 23%,#07182b 48%)}
+ .tile>div{margin:76px 0 0;padding:4px 8px 12px}
+ .tile h2{font-size:20px}
+ .tile p,.tile span,.library-title span{font-size:12px}
+ .tile span{margin-top:5px}
+ .lesson-controls{padding:8px 4px;gap:2px}
+ #lessonBody{padding:15px}
+}
