@@ -323,8 +323,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-1907</span></div>
-        <div>建置時間：2026-12-22 19:07:16（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-190828</span></div>
+        <div>建置時間：2026-12-22 19:08:28（台北）</div>
       </div>
     </section>
   </dialog>
@@ -453,7 +453,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-1907 · 建置時間 2026-12-22 19:07:16（台北）
+    Build ID DXJA-20261222-190828 · 建置時間 2026-12-22 19:08:28（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -852,10 +852,38 @@
       const list = getVisibleQuotes();
       play(list.includes(current) ? current : list[0]);
     };
-    stopButton.onclick = stopSpeech;
+    stopButton.onclick = () => {
+      stopSpeech();
+      if (newerBuild) refreshButton.click();
+    };
     repeats.onchange = updatePlayer;
     window.addEventListener('pagehide', stopSpeech);
-    document.getElementById('refresh').onclick = () => {
+    const refreshButton = document.getElementById('refresh');
+    let newerBuild = false;
+    let checkingBuild = false;
+    async function checkBuild() {
+      if (checkingBuild || document.hidden || !navigator.onLine) return;
+      checkingBuild = true;
+      try {
+        const response = await fetch('./?version=' + Date.now(), {cache:'no-store'});
+        if (!response.ok) return;
+        const match = (await response.text()).match(/id="buildId">([^<]+)/);
+        if (!match || match[1] <= document.getElementById('buildId').textContent.trim()) return;
+        newerBuild = true;
+        refreshButton.textContent = '↻ 更新';
+        if (utterance || document.hidden || searchInput.value || infoDialog.open) {
+          showToast('有新版，點右上角 ↻ 更新');
+        } else refreshButton.click();
+      } catch {
+        // 離線時繼續使用目前的教材。
+      } finally {
+        checkingBuild = false;
+      }
+    }
+    document.addEventListener('visibilitychange', checkBuild);
+    window.addEventListener('pageshow', checkBuild);
+    window.addEventListener('online', checkBuild);
+    refreshButton.onclick = () => {
       stopSpeech();
       const url = new URL(location.href);
       url.searchParams.set('refresh', Date.now());
