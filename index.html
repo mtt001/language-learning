@@ -324,8 +324,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-192417</span></div>
-        <div>建置時間：2026-12-22 19:24:17（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-192748</span></div>
+        <div>建置時間：2026-12-22 19:27:48（台北）</div>
       </div>
     </section>
   </dialog>
@@ -343,7 +343,7 @@
   </header>
   <section id="library" class="no-print" aria-label="劇集書架">
     <div class="library-title"><h1>日劇日語學習室</h1><span>選擇劇集 · 點 <b>📖</b> 深入學習</span></div>
-    <div id="shelf"></div>
+    <div id="shelf"><p id="loadNotice" role="status">正在載入教材… 若畫面停在這裡，請<a style="text-decoration:underline" href="./?refresh=restore">重新載入</a>。</p></div>
     <div id="courseBar"><h2 id="courseTitle"></h2><button id="resumeStudy"></button></div>
     <div id="saveWarning" hidden role="alert">此瀏覽器無法儲存進度，本次紀錄只會保留到關閉網頁。</div>
   </section>
@@ -459,7 +459,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-192417 · 建置時間 2026-12-22 19:24:17（台北）
+    Build ID DXJA-20261222-192748 · 建置時間 2026-12-22 19:27:48（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1187,7 +1187,7 @@
     const lessonDialog = el('lesson');
     const courses = [
       {key:'dx', title:'Doctor-X', subtitle:'派遣女醫 X · 主題選句', image:'doctor-x.jpg',
-       parts:doctorParts, quotes:RAW_QUOTES.map(row=>toQuote([...row,materials.dx[row[1]]))},
+       parts:doctorParts, quotes:RAW_QUOTES.map(row=>toQuote([...row, materials.dx[row[1]]]))},
       {key:'cafe',title:'雨宿咖啡館',subtitle:'原創短劇 · 咖啡店會話',image:'cafe.jpg',
        parts:['雨天初遇','再次相遇'].map((title,i)=>({
          part:i+1,themeClass:'theme-part-2',title:'第 '+(i+1)+' 幕 · '+title,
@@ -1300,6 +1300,7 @@
     }
     choose(courses.find(c=>c.key===initialDrama)||courses[0]);
 
+    el('loadNotice').remove();
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
 </body>
