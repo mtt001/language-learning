@@ -250,33 +250,51 @@
         margin: 6mm;
       }
     }
+    .player {display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+    .player button,#nextQuoteButton {min-height:44px;min-width:44px;border-radius:12px;background:#233248;color:white;font-size:14px;font-weight:600}
+    #infoButton,#refresh {font-size:25px}
+    #refresh {margin-left:auto}
+    #continuous,#stopSpeech {padding:0 10px}
+    #continuous {background:#087466}
+    #continuous[aria-pressed=true] {background:#11534f;color:#a7f3d0}
+    #stopSpeech {background:#be123c}
+    .player button:disabled {opacity:.5}
+    #progress {font-size:13px;color:#a7f3d0;font-variant-numeric:tabular-nums}
+    .quote-card.playing {outline:2px solid #34d399;outline-offset:-2px}
+    @media(max-width:600px){#progress:not(:empty){order:5;width:100%;text-align:center}}
+    @media(max-height:600px){body>header.sticky{position:static;backdrop-filter:none;-webkit-backdrop-filter:none}.player{position:fixed;top:0;left:0;right:0;background:#0f172a;padding:4px;z-index:50}body>header.sticky{padding-top:84px}}
   </style>
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
 
-  <button id="infoButton" type="button" aria-label="網站資訊與分享連結" aria-haspopup="dialog"
-    class="no-print fixed left-3 top-3 z-50 w-10 h-10 rounded-full border border-slate-600 bg-slate-900/95 text-white text-xl font-bold shadow-lg backdrop-blur hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400">i</button>
   <dialog id="infoDialog" aria-labelledby="infoTitle" class="no-print w-[min(92vw,28rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70">
     <section class="p-5 sm:p-6">
       <div class="flex items-start justify-between gap-4">
         <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">派遣女醫 X 經典台詞</h2></div>
         <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
       </div>
-      <p class="mt-3 text-sm leading-6 text-slate-300">200 句日文、假名、中文解說與語音跟讀。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <p class="mt-3 text-sm leading-6 text-slate-300">200 句日文、假名、中文解說與語音跟讀。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
       <div class="mt-4 flex gap-2">
         <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
         <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-1857</span></div>
-        <div>建置時間：2026-12-22 18:57:31（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-1902</span></div>
+        <div>建置時間：2026-12-22 19:02:09（台北）</div>
       </div>
     </section>
   </dialog>
 
   <!-- 頂部互動控制工具列（列印時自動隱藏） -->
   <header class="no-print sticky top-2 z-40 max-w-[1320px] mx-auto mb-5 bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-md">
+    <div class="player">
+      <button id="infoButton" aria-label="網站資訊與分享連結" aria-haspopup="dialog">ⓘ</button>
+      <button id="continuous" aria-pressed="false">▶ 連續播放</button>
+      <button id="stopSpeech" disabled>■ 停止</button>
+      <output id="progress"></output>
+      <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
+    </div>
     <!-- 第一排：篇幅切換頁籤 -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="海報篇幅切換">
@@ -381,7 +399,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-1857 · 建置時間 2026-12-22 18:57:31（台北）
+    Build ID DXJA-20261222-1902 · 建置時間 2026-12-22 19:02:09（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -682,8 +700,11 @@
     let isSingleCol = false;
     let fontScale = 1;
     let toastTimer = null;
-    let speechToken = 0;
-    let speechState = { item: null, completed: 0, total: 5, active: false, advanceTo: null };
+    const continuous = document.getElementById('continuous');
+    const stopButton = document.getElementById('stopSpeech');
+    const progress = document.getElementById('progress');
+    const repeats = document.getElementById('repeatCount');
+    let current = null, utterance = null, loop = false, skip = false, pass = 0;
 
     const postersRoot = document.getElementById('postersRoot');
     const emptyState = document.getElementById('emptyState');
@@ -707,53 +728,89 @@
     }
 
     // 日文語音朗讀與重複次數控制
-    function startQuoteSpeech(item, total = Number(document.getElementById('repeatCount').value)) {
-      if (!('speechSynthesis' in window)) {
-        showToast('此瀏覽器不支援語音朗讀');
-        return;
-      }
-      const token = ++speechToken;
-      window.speechSynthesis.cancel();
-      speechState = { item, completed: 0, total, active: false, advanceTo: null };
-      speakCurrentRepeat(token);
+    function updatePlayer() {
+      continuous.setAttribute('aria-pressed', String(loop));
+      continuous.textContent = loop ? '▶ 連播中' : '▶ 連續播放';
+      stopButton.disabled = !utterance;
+      progress.textContent = utterance ? '#' + current.id + ' · ' + pass + '/' + repeats.value + (skip ? ' → 下一句' : '') : '';
+      postersRoot.querySelector('.playing')?.classList.remove('playing');
+      if (utterance) document.getElementById('quote-' + current.id)?.classList.add('playing');
     }
 
-    function speakCurrentRepeat(token = speechToken) {
-      if (token !== speechToken || !speechState.item) return;
-      const cleanText = speechState.item.plainJp.replace(/（[^）]*）/g, '').trim();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'ja-JP';
-      utter.rate = Number(document.getElementById('speechRate').value);
-      utter.pitch = 1.0;
-      utter.onstart = () => {
-        if (token === speechToken) {
-          speechState.active = true;
-          showToast(`朗讀 #${speechState.item.id} · ${speechState.completed + 1}/${speechState.total}`);
-        }
-      };
-      utter.onend = () => {
-        if (token !== speechToken) return;
-        speechState.active = false;
-        if (speechState.advanceTo) {
-          const nextItem = speechState.advanceTo;
-          speechState.advanceTo = null;
-          startQuoteSpeech(nextItem);
-          return;
-        }
-        speechState.completed += 1;
-        if (speechState.completed < speechState.total) {
-          speakCurrentRepeat(token);
-        } else {
-          showToast(`#${speechState.item.id} 朗讀完成`);
-        }
-      };
-      utter.onerror = event => {
-        if (token === speechToken && event.error !== 'canceled' && event.error !== 'interrupted') {
-          speechState.active = false;
+    function stopSpeech() {
+      const pending = utterance;
+      utterance = null;
+      loop = skip = false;
+      if (pending) window.speechSynthesis.cancel();
+      updatePlayer();
+    }
+
+    function nextVisible() {
+      const list = getVisibleQuotes();
+      const index = list.indexOf(current);
+      return list[index + 1] || (loop ? list[0] : null);
+    }
+
+    function play(item, number = 1) {
+      if (!item) { stopSpeech(); showToast('目前沒有可朗讀的台詞'); return; }
+      current = item;
+      pass = number;
+      skip = false;
+      try {
+        const u = new SpeechSynthesisUtterance(item.plainJp.replace(/（[^）]*）/g, '').trim());
+        utterance = u;
+        u.lang = 'ja-JP';
+        u.rate = Number(document.getElementById('speechRate').value);
+        u.onend = () => {
+          if (utterance !== u) return;
+          utterance = null;
+          if (!skip && pass < Number(repeats.value)) play(current, pass + 1);
+          else if (skip || loop) play(nextVisible());
+          else updatePlayer();
+        };
+        u.onerror = () => {
+          if (utterance !== u) return;
+          stopSpeech();
           showToast('請確認裝置已啟用日文語音');
+        };
+        window.speechSynthesis.speak(u);
+        updatePlayer();
+        if (loop && number === 1) {
+          const card = document.getElementById('quote-' + item.id);
+          if (card) {
+            const bar = document.querySelector('.player');
+            const header = bar.closest('header');
+            const top = (getComputedStyle(bar).position === 'fixed' ? bar : header).getBoundingClientRect().bottom + 16;
+            const rect = card.getBoundingClientRect();
+            if (rect.top < top || rect.bottom > innerHeight)
+              window.scrollBy({top:rect.top - top, behavior:'instant'});
+          }
         }
-      };
-      window.speechSynthesis.speak(utter);
+      } catch {
+        stopSpeech();
+        showToast('此裝置無法啟動日文朗讀');
+      }
+    }
+
+    continuous.onclick = () => {
+      loop = !loop;
+      if (utterance) { updatePlayer(); return; }
+      const list = getVisibleQuotes();
+      play(list.includes(current) ? current : list[0]);
+    };
+    stopButton.onclick = stopSpeech;
+    repeats.onchange = updatePlayer;
+    window.addEventListener('pagehide', stopSpeech);
+    document.getElementById('refresh').onclick = () => {
+      stopSpeech();
+      const url = new URL(location.href);
+      url.searchParams.set('refresh', Date.now());
+      location.replace(url);
+    };
+    const cleanURL = new URL(location.href);
+    if (cleanURL.searchParams.has('refresh')) {
+      cleanURL.searchParams.delete('refresh');
+      history.replaceState(null, '', cleanURL);
     }
 
     function getVisibleQuotes() {
@@ -768,21 +825,10 @@
     }
 
     function goToNextQuote() {
-      const visible = getVisibleQuotes();
-      if (!visible.length) { showToast('目前沒有可朗讀的台詞'); return; }
-      let current = speechState.item;
-      if (!current) { startQuoteSpeech(visible[0]); return; }
-      let pool = visible;
-      if (!pool.some(item => item.id === current.id)) pool = QUOTES;
-      const index = pool.findIndex(item => item.id === current.id);
-      const nextItem = pool[index + 1];
-      if (!nextItem) { showToast('已是最後一句'); return; }
-      if (speechState.active) {
-        speechState.advanceTo = nextItem;
-        showToast(`本次唸完後接續 #${nextItem.id}`);
-      } else {
-        startQuoteSpeech(nextItem);
-      }
+      const next = nextVisible();
+      if (!next) { showToast('沒有下一句'); return; }
+      if (utterance) { skip = true; updatePlayer(); }
+      else play(next);
     }
 
     // 複製台詞（使用 document.execCommand('copy') 確保 iFrame 環境相容）
@@ -809,6 +855,7 @@
     // 建立單張台詞卡片 DOM
     function createQuoteCard(item) {
       const card = document.createElement('article');
+      card.id = 'quote-' + item.id;
       card.className = 'quote-card rounded-2xl p-3 sm:p-3.5 flex items-start gap-3';
 
       const badge = document.createElement('div');
@@ -844,7 +891,12 @@
       speakBtn.setAttribute('aria-label', `朗讀 #${item.id}`);
       speakBtn.className = 'w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-sky-300 border border-slate-700/70 flex items-center justify-center text-xs transition cursor-pointer';
       speakBtn.textContent = '🔊';
-      speakBtn.addEventListener('click', () => startQuoteSpeech(item));
+      speakBtn.addEventListener('click', () => {
+        const keepLoop = loop;
+        stopSpeech();
+        loop = keepLoop;
+        play(item);
+      });
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
@@ -875,21 +927,12 @@
         ? PARTS
         : PARTS.filter(p => String(p.part) === activeTab);
 
+      const visible = getVisibleQuotes();
+      if (utterance && !visible.includes(current)) stopSpeech();
       let totalMatched = 0;
 
       targetParts.forEach(partMeta => {
-        const partQuotes = QUOTES.filter(item => {
-          if (item.part !== partMeta.part) return false;
-          if (!query) return true;
-          return (
-            item.id.includes(query) ||
-            item.plainJp.toLowerCase().includes(query) ||
-            item.rawJp.toLowerCase().includes(query) ||
-            item.readings.toLowerCase().includes(query) ||
-            item.zh.toLowerCase().includes(query) ||
-            item.tag.toLowerCase().includes(query)
-          );
-        });
+        const partQuotes = visible.filter(item => item.part === partMeta.part);
 
         if (partQuotes.length === 0) return;
         totalMatched += partQuotes.length;
@@ -954,6 +997,7 @@
         postersRoot.appendChild(sheet);
       });
 
+      updatePlayer();
       matchCount.textContent = `${totalMatched} 句`;
       emptyState.classList.toggle('hidden', totalMatched > 0);
       quickJumpNav.classList.toggle('hidden', activeTab !== 'all');
