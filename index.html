@@ -254,6 +254,27 @@
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
 
+  <button id="infoButton" type="button" aria-label="網站資訊與分享連結" aria-haspopup="dialog"
+    class="no-print fixed left-3 top-3 z-50 w-10 h-10 rounded-full border border-slate-600 bg-slate-900/95 text-white text-xl font-bold shadow-lg backdrop-blur hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-400">i</button>
+  <dialog id="infoDialog" aria-labelledby="infoTitle" class="no-print w-[min(92vw,28rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/70">
+    <section class="p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">派遣女醫 X 經典台詞</h2></div>
+        <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
+      </div>
+      <p class="mt-3 text-sm leading-6 text-slate-300">200 句日文、假名、中文解說與語音跟讀。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <div class="mt-4 flex gap-2">
+        <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
+        <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
+      </div>
+      <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
+      <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
+        <div>Build ID：<span id="buildId">DXJA-20261222-1842</span></div>
+        <div>建置時間：2026-12-22 18:42:19（台北）</div>
+      </div>
+    </section>
+  </dialog>
+
   <!-- 頂部互動控制工具列（列印時自動隱藏） -->
   <header class="no-print sticky top-2 z-40 max-w-[1320px] mx-auto mb-5 bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-md">
     <!-- 第一排：篇幅切換頁籤 -->
@@ -351,6 +372,10 @@
 
   <!-- 4 張獨立海報容器 -->
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
+
+  <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
+    Build ID DXJA-20261222-1842 · 建置時間 2026-12-22 18:42:19（台北）
+  </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
   <div id="toast" class="no-print fixed bottom-5 left-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-slate-900/95 border border-emerald-500/70 text-emerald-300 px-4 py-2.5 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2">
@@ -927,6 +952,24 @@
       searchInput.value = '';
       renderPosters();
       searchInput.focus();
+    });
+
+    // 左上資訊面板與朋友分享連結
+    const infoDialog = document.getElementById('infoDialog');
+    const shareUrl = document.getElementById('shareUrl');
+    shareUrl.value = window.location.href.split('#')[0];
+    document.getElementById('infoButton').addEventListener('click', () => infoDialog.showModal());
+    document.getElementById('closeInfoButton').addEventListener('click', () => infoDialog.close());
+    infoDialog.addEventListener('click', event => { if (event.target === infoDialog) infoDialog.close(); });
+    document.getElementById('copyShareUrl').addEventListener('click', async () => {
+      const status = document.getElementById('shareStatus');
+      try {
+        await navigator.clipboard.writeText(shareUrl.value);
+      } catch (err) {
+        shareUrl.focus(); shareUrl.select();
+        if (!document.execCommand('copy')) { status.textContent = '請長按並複製上方網址'; return; }
+      }
+      status.textContent = '網址已複製，可以傳給朋友。';
     });
 
     // 初始化渲染
