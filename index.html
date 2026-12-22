@@ -269,8 +269,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-1842</span></div>
-        <div>建置時間：2026-12-22 18:42:19（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-1857</span></div>
+        <div>建置時間：2026-12-22 18:57:31（台北）</div>
       </div>
     </section>
   </dialog>
@@ -316,6 +316,13 @@
             <option value="0.7">慢速</option><option value="0.85">較慢</option><option value="1" selected>正常</option>
           </select>
         </label>
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-100 border border-slate-700">
+          重複
+          <select id="repeatCount" aria-label="重複朗讀次數" class="bg-slate-900 text-slate-100 rounded px-1.5 py-1">
+            <option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5" selected>5 次</option><option value="8">8 次</option><option value="10">10 次</option>
+          </select>
+        </label>
+        <button id="nextQuoteButton" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 hover:bg-rose-600 text-white border border-rose-500/70 transition cursor-pointer">下一句 →</button>
         <button id="toggleFuriganaBtn" type="button"
           class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
           顯示／隱藏假名
@@ -374,7 +381,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-1842 · 建置時間 2026-12-22 18:42:19（台北）
+    Build ID DXJA-20261222-1857 · 建置時間 2026-12-22 18:57:31（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -675,6 +682,8 @@
     let isSingleCol = false;
     let fontScale = 1;
     let toastTimer = null;
+    let speechToken = 0;
+    let speechState = { item: null, completed: 0, total: 5, active: false, advanceTo: null };
 
     const postersRoot = document.getElementById('postersRoot');
     const emptyState = document.getElementById('emptyState');
@@ -697,25 +706,82 @@
       }, 1800);
     }
 
-    // 日文語音朗讀（Web Speech API）
-    function speakJapanese(plainText) {
-      try {
-        if (!('speechSynthesis' in window)) {
-          showToast('此瀏覽器不支援語音朗讀');
+    // 日文語音朗讀與重複次數控制
+    function startQuoteSpeech(item, total = Number(document.getElementById('repeatCount').value)) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      const token = ++speechToken;
+      window.speechSynthesis.cancel();
+      speechState = { item, completed: 0, total, active: false, advanceTo: null };
+      speakCurrentRepeat(token);
+    }
+
+    function speakCurrentRepeat(token = speechToken) {
+      if (token !== speechToken || !speechState.item) return;
+      const cleanText = speechState.item.plainJp.replace(/（[^）]*）/g, '').trim();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'ja-JP';
+      utter.rate = Number(document.getElementById('speechRate').value);
+      utter.pitch = 1.0;
+      utter.onstart = () => {
+        if (token === speechToken) {
+          speechState.active = true;
+          showToast(`朗讀 #${speechState.item.id} · ${speechState.completed + 1}/${speechState.total}`);
+        }
+      };
+      utter.onend = () => {
+        if (token !== speechToken) return;
+        speechState.active = false;
+        if (speechState.advanceTo) {
+          const nextItem = speechState.advanceTo;
+          speechState.advanceTo = null;
+          startQuoteSpeech(nextItem);
           return;
         }
-        window.speechSynthesis.cancel();
-        // 移除全形括號說明避免朗讀括號補充
-        const cleanForSpeech = plainText.replace(/（[^）]*）/g, '').trim();
-        const utter = new SpeechSynthesisUtterance(cleanForSpeech);
-        utter.lang = 'ja-JP';
-        utter.rate = Number(document.getElementById('speechRate').value);
-        utter.onstart = () => showToast('日文朗讀中…');
-        utter.onerror = () => showToast('請確認裝置已啟用日文語音');
-        utter.pitch = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (err) {
-        showToast('語音播放發生錯誤');
+        speechState.completed += 1;
+        if (speechState.completed < speechState.total) {
+          speakCurrentRepeat(token);
+        } else {
+          showToast(`#${speechState.item.id} 朗讀完成`);
+        }
+      };
+      utter.onerror = event => {
+        if (token === speechToken && event.error !== 'canceled' && event.error !== 'interrupted') {
+          speechState.active = false;
+          showToast('請確認裝置已啟用日文語音');
+        }
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function getVisibleQuotes() {
+      const query = searchInput.value.trim().toLowerCase();
+      return QUOTES.filter(item => {
+        if (activeTab !== 'all' && String(item.part) !== activeTab) return false;
+        if (!query) return true;
+        return item.id.includes(query) || item.plainJp.toLowerCase().includes(query) ||
+          item.rawJp.toLowerCase().includes(query) || item.readings.toLowerCase().includes(query) ||
+          item.zh.toLowerCase().includes(query) || item.tag.toLowerCase().includes(query);
+      });
+    }
+
+    function goToNextQuote() {
+      const visible = getVisibleQuotes();
+      if (!visible.length) { showToast('目前沒有可朗讀的台詞'); return; }
+      let current = speechState.item;
+      if (!current) { startQuoteSpeech(visible[0]); return; }
+      let pool = visible;
+      if (!pool.some(item => item.id === current.id)) pool = QUOTES;
+      const index = pool.findIndex(item => item.id === current.id);
+      const nextItem = pool[index + 1];
+      if (!nextItem) { showToast('已是最後一句'); return; }
+      if (speechState.active) {
+        speechState.advanceTo = nextItem;
+        showToast(`本次唸完後接續 #${nextItem.id}`);
+      } else {
+        startQuoteSpeech(nextItem);
       }
     }
 
@@ -778,7 +844,7 @@
       speakBtn.setAttribute('aria-label', `朗讀 #${item.id}`);
       speakBtn.className = 'w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-sky-300 border border-slate-700/70 flex items-center justify-center text-xs transition cursor-pointer';
       speakBtn.textContent = '🔊';
-      speakBtn.addEventListener('click', () => speakJapanese(item.plainJp));
+      speakBtn.addEventListener('click', () => startQuoteSpeech(item));
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
@@ -939,6 +1005,8 @@
       fontScale = Math.min(1.4, +(fontScale + 0.08).toFixed(2));
       applyFontScale();
     });
+
+    document.getElementById('nextQuoteButton').addEventListener('click', goToNextQuote);
 
     document.getElementById('printPdfBtn').addEventListener('click', () => {
       window.print();
