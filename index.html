@@ -262,7 +262,50 @@
     #progress {font-size:13px;color:#a7f3d0;font-variant-numeric:tabular-nums}
     .quote-card.playing {outline:2px solid #34d399;outline-offset:-2px}
     @media(max-width:600px){#progress:not(:empty){order:5;width:100%;text-align:center}}
-    @media(max-height:600px){body>header.sticky{position:static;backdrop-filter:none;-webkit-backdrop-filter:none}.player{position:fixed;top:0;left:0;right:0;background:#0f172a;padding:4px;z-index:50}body>header.sticky{padding-top:84px}}
+    @media screen {
+      body {background:linear-gradient(#071d35 0,#12365a 360px,#dcecf6 790px);min-height:100vh}
+      body>header.sticky {top:0;padding:5px 10px;margin-bottom:0;border-radius:15px 15px 0 0;background:#081e35}
+      .player {margin:0}
+      .cover,.study-tools {max-width:1320px;margin:auto}
+      .cover {position:relative;aspect-ratio:3.9;overflow:hidden;background:#041931;color:white;container-type:inline-size}
+      .cover img {width:100%;height:100%;object-fit:cover;object-position:left 17%;position:absolute;inset:0}
+      .cover>div {position:absolute;inset:0 21% 0 28%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+      .cover h1 {font:700 8cqw/1 Georgia,serif;letter-spacing:-.055em;white-space:nowrap}
+      .cover em {color:#ee1349;font-size:1.15em}
+      .cover small {font:600 2.2cqw/1 serif;letter-spacing:.06em;margin-left:1.1em}
+      .cover strong {background:linear-gradient(105deg,#97113e,#d71b51 53%,#9f103f);transform:skew(-9deg) rotate(-1deg);padding:.12em 1.2em;margin:.35em 0 .5em;font:bold 2.65cqw/1.4 serif;letter-spacing:.06em;white-space:nowrap}
+      .cover p {font-size:1.55cqw;letter-spacing:.28em;color:#e0f2fe}
+      .study-tools {padding:12px 16px;background:#0b223c;border-radius:0 0 16px 16px;margin-bottom:14px}
+      .poster-sheet {background:#edf6fc;border:1px solid #b9d3e5;padding:14px;box-shadow:0 5px 20px #12365318}
+      .poster-sheet>div:first-child {text-align:left;margin:0 0 12px;padding:0;border:0}
+      .poster-sheet>div:first-child>div:first-child,.poster-sheet h1 {display:none}
+      .poster-sheet .sheet-banner-pill {background:none;color:#102c4a;box-shadow:none;font-size:17px;padding:0 8px;border-left:4px solid #bb1648;margin:0}
+      .poster-sheet>div:first-child p {margin:6px 12px;color:#44617b}
+      .poster-sheet>div:last-child,.poster-sheet>div:last-child div {color:#405a73;border-color:#c6dce9}
+      .quote-card {background:white;border-color:#cfdfeb;border-radius:12px;box-shadow:0 2px 5px #2044620a}
+      .quote-card:hover {background:#f9fcff}
+      .quote-card.playing {background:#e2fff6;outline-color:#078269}
+      .quote-card .quote-badge {background:linear-gradient(#d02056,#a11140);border-radius:8px;box-shadow:none;height:34px}
+      .quote-card .jp-line {color:#0b2040}
+      .quote-card rt {color:#224e74}
+      .quote-card .zh-line {display:inline-block;background:#fff0f4;color:#791136;padding:3px 9px;border-radius:7px}
+      .quote-card .text-slate-400 {color:#47657c}
+      .quote-card button {background:#eaf4fb;border-color:#ccdfed;width:38px;height:38px;font-size:16px}
+      @media(max-width:640px) {
+        .player {gap:3px}
+        body>header.sticky {padding:4px}
+        #continuous,#stopSpeech,#nextQuoteButton {padding:0 5px;font-size:13px}
+        .cover {aspect-ratio:2.05}
+        .cover img {object-position:12% center}
+        .cover>div {inset:0 1% 0 38%}
+        .cover h1 {font-size:11cqw}
+        .cover small {display:block;text-align:center;margin:.5em 0;font-size:3.6cqw}
+        .cover strong {font-size:3.75cqw;padding:.25em .5em;letter-spacing:0}
+        .cover p {font-size:2.9cqw;letter-spacing:.15em}
+        .study-tools,.poster-sheet {padding:9px}
+        .quote-card {padding:9px;gap:8px}
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
@@ -280,8 +323,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-1902</span></div>
-        <div>建置時間：2026-12-22 19:02:09（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261222-1907</span></div>
+        <div>建置時間：2026-12-22 19:07:16（台北）</div>
       </div>
     </section>
   </dialog>
@@ -292,9 +335,20 @@
       <button id="infoButton" aria-label="網站資訊與分享連結" aria-haspopup="dialog">ⓘ</button>
       <button id="continuous" aria-pressed="false">▶ 連續播放</button>
       <button id="stopSpeech" disabled>■ 停止</button>
+      <button id="nextQuoteButton" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 hover:bg-rose-600 text-white border border-rose-500/70 transition cursor-pointer">下一句 →</button>
       <output id="progress"></output>
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
     </div>
+  </header>
+  <section class="cover no-print">
+    <img src="./doctor-x.jpg" alt="白袍女主角大門未知子與手術室無影燈" fetchpriority="high">
+    <div>
+      <h1>Doctor-<em>X</em><small>派遣女醫 X</small></h1>
+      <strong>日語學習 · 經典台詞 200 選</strong>
+      <p>醫療・職場・生活會話</p>
+    </div>
+  </section>
+  <div class="study-tools no-print">
     <!-- 第一排：篇幅切換頁籤 -->
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="海報篇幅切換">
@@ -340,7 +394,7 @@
             <option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5" selected>5 次</option><option value="8">8 次</option><option value="10">10 次</option>
           </select>
         </label>
-        <button id="nextQuoteButton" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 hover:bg-rose-600 text-white border border-rose-500/70 transition cursor-pointer">下一句 →</button>
+
         <button id="toggleFuriganaBtn" type="button"
           class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
           顯示／隱藏假名
@@ -387,7 +441,7 @@
         </span>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- 搜尋無結果提示 -->
   <div id="emptyState" class="hidden max-w-[1320px] mx-auto text-center py-20 px-4 rounded-3xl bg-slate-900/60 border border-slate-800 text-slate-400">
@@ -399,7 +453,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-1902 · 建置時間 2026-12-22 19:02:09（台北）
+    Build ID DXJA-20261222-1907 · 建置時間 2026-12-22 19:07:16（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
