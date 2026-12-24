@@ -324,7 +324,7 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261222-203037</span></div>
+        <div>Build ID：<span id="buildId">DXJA-20261224-172637</span></div>
         <div>建置時間：2026-12-22 20:30:37（台北）</div>
       </div>
     </section>
@@ -395,6 +395,12 @@
           </select>
         </label>
         <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-100 border border-slate-700">
+          聲音
+          <select id="voiceSelect" aria-label="日文朗讀聲音" class="bg-slate-900 text-slate-100 rounded px-1.5 py-1 max-w-[11rem]">
+            <option value="">自動</option>
+          </select>
+        </label>
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-100 border border-slate-700">
           重複
           <select id="repeatCount" aria-label="重複朗讀次數" class="bg-slate-900 text-slate-100 rounded px-1.5 py-1">
             <option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="5">5 次</option><option value="8">8 次</option><option value="10">10 次</option>
@@ -459,7 +465,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261222-203037 · 建置時間 2026-12-22 20:30:37（台北）
+    Build ID DXJA-20261224-172637 · 建置時間 2026-12-24 17:26:37（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -789,6 +795,71 @@
       }, 1800);
     }
 
+    // 選擇日文聲音：Premium > Enhanced > 一般聲音 > 機械音
+    const voiceSelect = document.getElementById('voiceSelect');
+    const ROBOTIC_VOICE = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
+    // iPhone / iPad 的瀏覽器不一定列出已下載的高音質聲音，自動模式沿用系統預設較好。
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    let japaneseVoices = [];
+    let voiceChoice = '';
+    try { voiceChoice = localStorage.getItem('japanese-voice') || ''; } catch {}
+
+    function voiceScore(voice) {
+      const id = voice.name + ' ' + voice.voiceURI;
+      if (ROBOTIC_VOICE.test(voice.name)) return 0;
+      if (/premium|高級|高品質|プレミアム/i.test(id)) return 5;
+      if (/enhanced|增強|增强|優化|优化|拡張/i.test(id)) return 4;
+      if (/^(Kyoko|O-Ren|Otoya|Hattori)\b/i.test(voice.name)) return /[(（]/.test(voice.name) ? 3 : 2;
+      return 1;
+    }
+
+    // 只自動指定 Premium / Enhanced。macOS 更新聲音後，瀏覽器可能仍列出失效的 Kyoko，
+    // 指定它會改用系統的中文聲音；其他情況只設 ja-JP，由瀏覽器選日文聲音。
+    function automaticVoice() {
+      const best = japaneseVoices[0];
+      return !isIOS && best && voiceScore(best) >= 4 ? best : null;
+    }
+
+    function selectedVoice() {
+      return japaneseVoices.find(voice => voice.voiceURI === voiceChoice) || automaticVoice();
+    }
+
+    function loadVoices() {
+      japaneseVoices = (window.speechSynthesis?.getVoices() || [])
+        .filter(voice => /^ja\b/i.test(voice.lang.replace('_', '-')))
+        .sort((a, b) => voiceScore(b) - voiceScore(a));
+      const automatic = automaticVoice()?.name || '系統預設';
+      voiceSelect.replaceChildren(
+        new Option('自動（' + automatic + '）', ''),
+        ...japaneseVoices.map(voice => new Option(
+          voice.name.replace(/\s*[(（]日文.*$/, '') + (ROBOTIC_VOICE.test(voice.name) ? '（機械音）' : ''), voice.voiceURI)));
+      voiceSelect.value = japaneseVoices.some(voice => voice.voiceURI === voiceChoice) ? voiceChoice : '';
+    }
+    loadVoices();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
+    // 朗讀中換聲音或語速時，立即用新設定重讀目前這一遍。
+    function replayCurrent() {
+      if (!utterance) return;
+      utterance = null;
+      window.speechSynthesis.cancel();
+      play(current, pass);
+    }
+    voiceSelect.onchange = () => {
+      voiceChoice = voiceSelect.value;
+      try { localStorage.setItem('japanese-voice', voiceChoice); } catch {}
+      replayCurrent();
+    };
+
+    // Mac 版 Chrome 系瀏覽器搭配系統聲音時會壓縮語速差異（0.7 只慢約 16%），需要更低的數值。
+    // Safari、iPhone / iPad 與網路聲音（如 Google 日本語）維持原值，避免過慢。
+    const isMacChrome = !isIOS && /Macintosh.*Chrome\//.test(navigator.userAgent);
+    const speechRate = document.getElementById('speechRate');
+    function playbackRate() {
+      const rate = Number(speechRate.value);
+      return isMacChrome && selectedVoice()?.localService ? ({0.7: 0.1, 0.85: 0.5}[rate] ?? rate) : rate;
+    }
+    speechRate.onchange = replayCurrent;
+
     // 日文語音朗讀與重複次數控制
     function updatePlayer() {
       continuous.setAttribute('aria-pressed', String(loop));
@@ -826,7 +897,9 @@
         const u = new SpeechSynthesisUtterance(spoken);
         utterance = u;
         u.lang = 'ja-JP';
-        u.rate = Number(document.getElementById('speechRate').value);
+        const voice = selectedVoice();
+        if (voice) u.voice = voice;
+        u.rate = playbackRate();
         u.onend = () => {
           if (utterance !== u) return;
           utterance = null;
