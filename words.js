@@ -1,0 +1,253 @@
+// 單字表與單字複習。單字取自每句教材的「重點單字」，點一下就能聽發音、看原句。
+// 使用 index.html 主程式的 el、courses、course、play、stopSpeech、openLesson 等。
+(() => {
+  // 答對後依序隔 1、3、7、14、30 天再複習；答錯回到第一格。
+  const STEPS = [0, 1, 3, 7, 14, 30];
+  const dialog = el('words'), grid = el('wordGrid'), detail = el('wordDetail'), review = el('wordReview');
+  const scope = el('wordScope'), status = el('wordStatus'), search = el('wordSearch');
+  const lists = {}, saved = {};
+  // 這一回答錯過的字，同回再答對也不升級，下一回會再出現。
+  const repeated = new Set();
+  let shown = [], active = null, queue = [], total = 0, flipped = false;
+
+  // 「見出し語（よみ）・詞性・意思」；分號後若是同樣格式就是另一個單字，否則是同一個字的其他意思。
+  function parseWords(text) {
+    const found = [];
+    for (const piece of text.split(/[；;]/)) {
+      const m = piece.trim().match(/^([^（）・]+)(?:（([ぁ-んァ-ヶー]+)）)?・([^・]+)・(.+)$/);
+      if (m) found.push({word:m[1], reading:m[2] || '', kind:m[3], meaning:m[4]});
+      else if (found.length) found.at(-1).meaning += '；' + piece.trim();
+    }
+    return found;
+  }
+
+  function wordsOf(c) {
+    if (lists[c.key]) return lists[c.key];
+    const byKey = new Map();
+    for (const quote of c.quotes) for (const entry of parseWords(quote.lesson[1])) {
+      const key = entry.word + '|' + entry.reading;
+      const known = byKey.get(key);
+      if (known) {
+        known.quotes.push(quote);
+        if (!known.meaning.split('；').includes(entry.meaning)) known.meaning += '；' + entry.meaning;
+      }
+      else byKey.set(key, {...entry, key, level:quote.lesson[0], quotes:[quote]});
+    }
+    return lists[c.key] = [...byKey.values()];
+  }
+
+  function recordsOf(c) {
+    if (!saved[c.key]) {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem('drama-words-' + c.key)); } catch {}
+      saved[c.key] = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    }
+    return saved[c.key];
+  }
+  const record = w => recordsOf(course)[w.key];
+  const isDue = w => !record(w) || record(w).due <= Date.now();
+  const stateOf = w => !record(w) ? 'new' : record(w).step >= 3 ? 'known' : 'learning';
+
+  function grade(w, remembered) {
+    const step = remembered ? Math.min((record(w)?.step || 0) + 1, STEPS.length - 1) : 0;
+    // 以日期為單位，到期日當天任何時間打開都算到期。
+    const due = new Date();
+    due.setHours(0, 0, 0, 0);
+    due.setDate(due.getDate() + STEPS[step]);
+    const entry = {step, due:due.getTime()};
+    recordsOf(course)[w.key] = entry;
+    try {
+      // 先讀回最新紀錄再更新，避免同時開兩個視窗時互相覆蓋。
+      const key = 'drama-words-' + course.key;
+      saved[course.key] = {...JSON.parse(localStorage.getItem(key) || '{}'), [w.key]:entry};
+      localStorage.setItem(key, JSON.stringify(saved[course.key]));
+    } catch { el('wordWarning').hidden = false; }
+  }
+
+  function speak(text) {
+    stopSpeech();
+    play({id:'word', plainJp:text}, Number(repeats.value));
+  }
+  // 單字直接唸假名，讀音才會和標示一致。
+  const speakWord = w => speak(w.reading || w.word);
+
+  function node(tag, className, text) {
+    const n = document.createElement(tag);
+    if (className) n.className = className;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function button(text, action, className) {
+    const b = node('button', className, text);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  }
+  function japanese(w) {
+    const n = node('span', 'word-jp');
+    n.lang = 'ja';
+    if (!w.reading) { n.textContent = w.word; return n; }
+    const ruby = node('ruby', '', w.word);
+    ruby.append(node('rt', '', w.reading));
+    n.append(ruby);
+    return n;
+  }
+
+  function sourceLine(w) {
+    const box = node('div', 'word-source');
+    for (const quote of w.quotes) {
+      const line = node('div');
+      const jp = node('div', 'jp-line');
+      jp.lang = 'ja';
+      jp.innerHTML = quote.rubyHtml;
+      line.append(jp, node('p', '', quote.zh),
+        button('🔊 聽原句', () => speak(quote.plainJp)),
+        button('📖 #' + quote.id + ' 深入學習', () => { closeWords(); openLesson(quote); }));
+      box.append(line);
+    }
+    return box;
+  }
+
+  function showDetail(w) {
+    active = w;
+    grid.querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    grid.children[shown.indexOf(w)]?.setAttribute('aria-pressed', 'true');
+    const head = node('div', 'word-detail-head');
+    const remember = button('記得', () => { grade(w, true); refresh(); });
+    head.append(japanese(w), node('span', 'word-kind', w.level + ' · ' + w.kind), node('b', '', w.meaning),
+      button('🔊 發音', () => speakWord(w)),
+      remember,
+      button('再練', () => { grade(w, false); refresh(); }),
+      button('×', closeDetail, 'word-close'));
+    head.lastChild.setAttribute('aria-label', '關閉單字說明');
+    detail.replaceChildren(head, sourceLine(w));
+    detail.hidden = false;
+    detail.scrollTop = 0;
+    paintRemember();
+  }
+  // 還沒到期就不能再按「記得」，免得連按幾下就變成已熟。
+  function paintRemember() {
+    if (!active) return;
+    const b = detail.querySelectorAll('.word-detail-head button')[1];
+    b.disabled = !isDue(active);
+    b.textContent = b.disabled ? '✓ 已記得' : '記得';
+  }
+  function closeDetail() {
+    active = null;
+    detail.hidden = true;
+    grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+  }
+
+  function inScope() {
+    const part = scope.value;
+    return wordsOf(course).filter(w => part === 'all' || w.quotes.some(q => String(q.part) === part));
+  }
+  function refresh() {
+    const query = search.value.trim().toLowerCase();
+    const all = inScope();
+    shown = all.filter(w => (status.value === 'all' || (status.value === 'due' ? isDue(w) : stateOf(w) === status.value)) &&
+      (!query || (w.word + w.reading + w.meaning + w.kind + w.level).toLowerCase().includes(query)));
+    grid.replaceChildren(...shown.map(w => {
+      const b = button('', () => { speakWord(w); showDetail(w); }, 'word ' + stateOf(w));
+      b.setAttribute('aria-pressed', String(w === active));
+      b.append(japanese(w), node('span', 'word-zh', w.meaning));
+      return b;
+    }));
+    if (!shown.length) grid.append(node('p', 'word-empty', '沒有符合的單字'));
+    if (active && !shown.includes(active)) closeDetail();
+    paintRemember();
+    const known = all.filter(w => stateOf(w) === 'known').length;
+    el('wordCount').textContent = shown.length + ' 字 · 已熟 ' + known + ' / ' + all.length;
+    el('startReview').textContent = '開始複習（' + Math.min(20, shown.filter(isDue).length) + '）';
+    el('startReview').disabled = !shown.some(isDue);
+  }
+
+  // 複習：先出現目前篩選中到期的字，每回最多 20 個；不熟的字本回會再出現。
+  function startReview() {
+    const due = shown.filter(isDue);
+    const seen = due.filter(record), fresh = due.filter(w => !record(w));
+    queue = [...seen, ...fresh].slice(0, 20);
+    total = queue.length;
+    dialog.classList.add('reviewing');
+    review.hidden = false;
+    nextCard();
+  }
+  function nextCard() {
+    flipped = false;
+    stopSpeech();
+    const w = queue[0];
+    if (!w) {
+      review.replaceChildren(node('p', 'review-done', '這一回完成了，共 ' + total + ' 個字。'),
+        button('回到單字表', endReview, 'review-main'));
+      review.lastChild.focus();
+      return;
+    }
+    const reverse = el('wordDirection').value === 'zh';
+    const card = button('', () => flip(w, reverse), 'review-card');
+    card.append(reverse ? node('span', 'review-zh', w.meaning) : Object.assign(node('span', 'word-jp', w.word), {lang:'ja'}),
+      node('small', '', '點一下看答案'));
+    review.replaceChildren(node('p', 'review-left', '還剩 ' + queue.length + ' 個'), card, button('結束複習', endReview));
+    card.focus();
+  }
+  function flip(w) {
+    if (flipped) { speakWord(w); return; }
+    flipped = true;
+    speakWord(w);
+    const card = review.querySelector('.review-card');
+    card.replaceChildren(japanese(w), node('span', 'review-zh', w.meaning), node('small', '', w.kind + ' · 點一下再聽'));
+    const answers = node('div', 'review-answers');
+    answers.append(
+      button('不熟，再來一次', () => { repeated.add(w); grade(w, false); queue.push(queue.shift()); nextCard(); }, 'again'),
+      button('記得', () => { if (!repeated.has(w)) grade(w, true); queue.shift(); nextCard(); }, 'review-main'));
+    card.after(answers, sourceLine(w));
+  }
+  function endReview() {
+    stopSpeech();
+    repeated.clear();
+    queue = [];
+    review.hidden = true;
+    dialog.classList.remove('reviewing');
+    refresh();
+    if (dialog.open) (el('startReview').disabled ? scope : el('startReview')).focus();
+  }
+
+  function setView(open) {
+    const url = new URL(location.href);
+    if (open) url.searchParams.set('view', 'words'); else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+    shareUrl.value = url.href;
+  }
+  let before = null, opened = false;
+  function openWords() {
+    stopSpeech();
+    before = current;
+    opened = true;
+    el('wordsTitle').textContent = course.title + ' 單字表';
+    scope.replaceChildren(new Option('全部', 'all'), ...PARTS.map(p => new Option('第 ' + p.part + (course.key === 'dx' ? ' 篇' : ' 幕') + '（' + p.range + '）', p.part)));
+    scope.value = activeTab;
+    search.value = '';
+    status.value = 'all';
+    closeDetail();
+    endReview();
+    if (!dialog.open) dialog.showModal();
+    grid.scrollTop = 0;
+    setView(true);
+  }
+
+  // close 事件可能晚到（例如已經開始播放教材），所以關閉時立即整理，且只整理一次。
+  function tidy() {
+    if (!opened || dialog.open) return;
+    opened = false;
+    stopSpeech();
+    if (current?.id === 'word') current = before;
+    setView(false);
+  }
+  function closeWords() { dialog.close(); tidy(); }
+
+  el('wordsButton').onclick = openWords;
+  el('startReview').onclick = startReview;
+  scope.onchange = status.onchange = search.oninput = refresh;
+  el('closeWords').onclick = closeWords;
+  dialog.onclose = tidy; // 按 Esc 關閉時
+  if (new URL(location.href).searchParams.get('view') === 'words') openWords();
+})();

@@ -178,14 +178,6 @@
       background: rgba(15, 23, 42, 0.96);
     }
 
-    /* 工具列 active 頁籤樣式 */
-    .tab-btn.active {
-      background: #e11d48;
-      color: #ffffff;
-      border-color: #fb7185;
-      box-shadow: 0 4px 14px -2px rgba(225, 29, 72, 0.5);
-    }
-
     /* 浮動 Toast 提示 */
     #toast {
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -275,13 +267,14 @@
       .cover small {font:600 2.2cqw/1 serif;letter-spacing:.06em;margin-left:1.1em}
       .cover strong {background:linear-gradient(105deg,#97113e,#d71b51 53%,#9f103f);transform:skew(-9deg) rotate(-1deg);padding:.12em 1.2em;margin:.35em 0 .5em;font:bold 2.65cqw/1.4 serif;letter-spacing:.06em;white-space:nowrap}
       .cover p {font-size:1.55cqw;letter-spacing:.28em;color:#e0f2fe}
-      .study-tools {padding:6px 16px 8px;background:#0b223c;border-radius:0 0 16px 16px;margin-bottom:10px}
+      .study-tools {padding:5px 12px 6px;background:#0b223c;border-radius:0 0 16px 16px;margin-bottom:8px}
       .tool-search {flex:1 1 230px}
       .player-select {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 10px;border-radius:12px;background:#233248;color:white;font-size:14px;font-weight:600;white-space:nowrap}
       .player-select select {min-height:34px;padding:0 4px;border-radius:8px;background:#0f172a;color:white}
       #library {padding-top:6px;padding-bottom:1px}
       #library #shelf {margin:8px 0}
       .player #resumeStudy {padding:0 12px;white-space:nowrap}
+      .player #wordsButton {padding:0 12px;background:#6b3fa0;white-space:nowrap}
       main#postersRoot {gap:14px}
       .poster-sheet {background:#edf6fc;border:1px solid #b9d3e5;padding:14px;box-shadow:0 5px 20px #12365318}
       .poster-sheet>div:first-child {text-align:left;margin:0 0 12px;padding:0;border:0}
@@ -298,14 +291,16 @@
       .quote-card .zh-line {display:inline-block;background:#fff0f4;color:#791136;padding:3px 9px;border-radius:7px}
       .quote-card .text-slate-400 {color:#47657c}
       .quote-card button {background:#eaf4fb;border-color:#ccdfed;width:38px;height:38px;font-size:16px}
-      /* 緊湊卡片：日文整行，中文與出處同排，按鈕橫排在右下 */
-      main article.quote-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;padding:6px 9px 6px;align-items:center}
-      .quote-card .quote-badge {grid-row:1/3;align-self:start;margin-top:7px}
+      /* 緊湊卡片：短句日文、中文、按鈕同一排；放不下時中文與按鈕換到第二排 */
+      main article.quote-card {display:flex;flex-wrap:wrap;gap:0 10px;padding:3px 9px 5px;align-items:center}
+      .quote-card .quote-badge {margin:0}
       .quote-card .quote-body {display:contents}
-      .quote-card .jp-line {grid-column:2/4;line-height:2.2}
-      .quote-card .quote-meta {display:flex;flex-wrap:wrap;align-items:center;gap:1px 8px}
+      .quote-card .jp-line {flex:0 1 auto;max-width:calc(100% - 50px);line-height:2.15}
+      .quote-card .quote-foot {flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+      .quote-card .quote-meta {flex:1 1 auto;display:flex;align-items:center;gap:8px;min-width:0}
       .quote-card .quote-meta>div {margin-top:0}
-      .quote-card .quote-actions {grid-column:3}
+      /* 出處只用剩下的空間，不影響換行 */
+      .quote-card .quote-tag {flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .quote-card button {height:34px}
       main .poster-sheet {padding:8px 12px}
       main .poster-sheet .sheet-banner-pill {line-height:1.35}
@@ -313,13 +308,16 @@
       main .poster-sheet>div:first-child {display:flex;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
       .poster-sheet>div:first-child p {margin:2px 8px}
       main .poster-sheet>div:last-child {margin-top:10px;padding-top:8px}
-      #library .library-title h1 {font-size:22px}
+      #library .library-title h1 {font-size:19px}
       @media(min-width:741px) {
-        #library .tile {min-height:104px;aspect-ratio:auto;height:116px}
+        #library .tile {min-height:0;aspect-ratio:auto;height:78px}
         #library .tile img {object-position:left 12%}
-        #library .tile>div {padding:6px 6% 6px 0}
-        #library .tile h2 {font-size:27px;line-height:1.2}
-        #library .tile span {margin-top:3px}
+        #library .tile>div {padding:6px 4% 6px 0;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}
+        #library .tile h2 {font-size:24px;line-height:1.3}
+        #library .tile p {font-size:13px;grid-row:2}
+        #library .tile span {margin:0;font-size:13px;grid-column:2;grid-row:1/3}
+        #library .tile progress {grid-column:1/3;margin-top:4px;height:5px}
+        #library #shelf {margin:5px 0}
       }
       @media(max-width:640px) {
         .player {gap:3px}
@@ -344,6 +342,7 @@
     }
   </style>
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="words.css">
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
 
@@ -353,15 +352,15 @@
         <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">日劇日語學習室</h2></div>
         <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
       </div>
-      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 為主題選句，未逐集核對。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 001–200 為主題選句，未逐集核對；201–400 為原創練習句，不是劇中台詞。按「單字表」可點選每個單字聽發音、看原句，並依記憶程度複習。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
       <div class="mt-4 flex gap-2">
         <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
         <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-053704</span></div>
-        <div>建置時間：2026-12-22 20:30:37（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-055827</span></div>
+        <div>建置時間 2026-12-25 05:58:27（台北）</div>
       </div>
     </section>
   </dialog>
@@ -383,6 +382,7 @@
           <option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="5">5 次</option><option value="8">8 次</option><option value="10">10 次</option>
         </select>
       </label>
+      <button id="wordsButton" type="button" aria-haspopup="dialog">單字表</button>
       <button id="resumeStudy" type="button"></button>
       <output id="progress"></output>
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
@@ -401,55 +401,44 @@
       <button id="previous">上一句</button><button id="mark"></button><button id="following">下一句</button>
     </div>
   </dialog>
-  <div class="study-tools no-print">
-    <!-- 第一排：篇幅切換頁籤 -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-800">
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="tablist" aria-label="海報篇幅切換">
-        <button type="button" data-tab="all" class="tab-btn active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700 transition cursor-pointer">
-          全部 200 句（4 頁海報）
-        </button>
-        <button type="button" data-tab="1" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-rose-300 hover:bg-slate-700 transition cursor-pointer">
-          第 1 篇
-        </button>
-        <button type="button" data-tab="2" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-sky-300 hover:bg-slate-700 transition cursor-pointer">
-          第 2 篇
-        </button>
-        <button type="button" data-tab="3" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-amber-300 hover:bg-slate-700 transition cursor-pointer">
-          第 3 篇
-        </button>
-        <button type="button" data-tab="4" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-emerald-300 hover:bg-slate-700 transition cursor-pointer">
-          第 4 篇
-        </button>
-      </div>
-
-      <!-- 全部模式下快速跳轉列 -->
-      <div id="quickJumpNav" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
-        <span>跳轉：</span>
-        <a href="#sheet-1" class="px-2 py-1 rounded-lg bg-slate-800 hover:text-rose-400 transition">001–050</a>
-        <a href="#sheet-2" class="px-2 py-1 rounded-lg bg-slate-800 hover:text-sky-400 transition">051–100</a>
-        <a href="#sheet-3" class="px-2 py-1 rounded-lg bg-slate-800 hover:text-amber-400 transition">101–150</a>
-        <a href="#sheet-4" class="px-2 py-1 rounded-lg bg-slate-800 hover:text-emerald-400 transition">151–200</a>
-      </div>
+  <dialog id="words" class="no-print" aria-labelledby="wordsTitle">
+    <div class="words-bar">
+      <h2 id="wordsTitle">單字表</h2>
+      <select id="wordScope" aria-label="單字範圍"></select>
+      <select id="wordStatus" aria-label="熟悉程度">
+        <option value="all">全部單字</option><option value="due">待複習</option><option value="new">未學</option><option value="learning">學習中</option><option value="known">已熟</option>
+      </select>
+      <input id="wordSearch" type="search" aria-label="搜尋單字" placeholder="搜尋單字、假名、中文">
+      <output id="wordCount"></output>
+      <select id="wordDirection" aria-label="複習方向"><option value="ja">日 → 中</option><option value="zh">中 → 日</option></select>
+      <button id="startReview" type="button">開始複習</button>
+      <button id="closeWords" type="button" aria-label="關閉單字表">×</button>
     </div>
-
-    <!-- 第二排：功能按鈕與即時搜尋 -->
+    <p id="wordWarning" role="alert" hidden>此瀏覽器無法儲存複習紀錄，本次紀錄只會保留到關閉網頁。</p>
+    <div id="wordGrid"></div>
+    <section id="wordDetail" aria-live="polite" hidden></section>
+    <section id="wordReview" hidden></section>
+  </dialog>
+  <div class="study-tools no-print">
+    <!-- 篇幅、功能按鈕與即時搜尋 -->
     <div class="flex flex-wrap items-center gap-1.5">
       <div class="flex flex-wrap items-center gap-1.5">
+        <select id="partSelect" aria-label="選擇篇幅" class="px-2 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-700 text-white border border-rose-500"></select>
         <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-100 border border-slate-700">
           聲音
-          <select id="voiceSelect" aria-label="日文朗讀聲音" class="bg-slate-900 text-slate-100 rounded px-1.5 py-0.5 max-w-[11rem]">
+          <select id="voiceSelect" aria-label="日文朗讀聲音" class="bg-slate-900 text-slate-100 rounded px-1.5 py-0.5 max-w-[8rem]">
             <option value="">自動</option>
           </select>
         </label>
 
         <button id="toggleFuriganaBtn" type="button"
           class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-          顯示／隱藏假名
+          假名
         </button>
 
         <button id="toggleLayoutBtn" type="button"
           class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
-          雙欄／單欄
+          單／雙欄
         </button>
 
         <div class="inline-flex items-center rounded-xl border border-slate-700 bg-slate-800 overflow-hidden">
@@ -469,7 +458,7 @@
 
         <button id="printPdfBtn" type="button"
           class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-lg shadow-rose-950/50 transition cursor-pointer">
-          列印 / 儲存 PDF
+          列印
         </button>
       </div>
 
@@ -500,7 +489,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-053704 · 建置時間 2026-12-25 05:37:04（台北）
+    Build ID DXJA-20261225-055827 · 建置時間 2026-12-25 05:58:27（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -509,15 +498,17 @@
   </div>
 
   <script src="courses.js"></script>
+  <script src="doctor-more.js"></script>
   <script>
     // =========================================================================
-    // 4 篇海報主題設定與副標金句
+    // 8 篇海報主題設定與副標金句（第 5–8 篇為原創練習句，資料在 doctor-more.js）
     // =========================================================================
     const doctorParts = [
       {
         part: 1,
         themeClass: "theme-part-1",
         range: "001–050",
+        short: "招牌金句",
         title: "【第 1 篇】大門未知子・招牌霸氣與名言金句 (001–050)",
         subtitle: "「私、失敗しないので。」外科醫生的極致自信與不受束縛的生存之道",
         footerRight: "大門未知子：「私、失敗しないので。」"
@@ -526,6 +517,7 @@
         part: 2,
         themeClass: "theme-part-2",
         range: "051–100",
+        short: "手術室與急診",
         title: "【第 2 篇】手術室・醫療術語與急診關鍵台詞 (051–100)",
         subtitle: "「オペ、始めます。」生死交關的無影燈下，精準指令與極限診斷",
         footerRight: "無影燈下的極限手術實錄"
@@ -534,6 +526,7 @@
         part: 3,
         themeClass: "theme-part-3",
         range: "101–150",
+        short: "醫局群像",
         title: "【第 3 篇】東帝大醫局・權謀高層與職場群像 (101–150)",
         subtitle: "「御意！」白色巨塔內的派系鬥爭、官僚潛規則與醫者骨氣",
         footerRight: "白色巨塔群像・經典對白"
@@ -542,10 +535,20 @@
         part: 4,
         themeClass: "theme-part-4",
         range: "151–200",
+        short: "介紹所與病患",
         title: "【第 4 篇】神原介紹所・病患互動與生活溫情對白 (151–200)",
         subtitle: "「メロンです。請求書です。」天價請款單背後的羈絆與溫情日常",
         footerRight: "神原名醫介紹所・溫情典藏"
-      }
+      },
+      ...[
+        ["自由外科醫的一天", "原創練習句：自我介紹、術前說明、表達專業意見與下班後的日常"],
+        ["急診與手術室", "原創練習句：救護交接、問診、檢查判讀、術中合作與術後交班"],
+        ["醫局會議與職場敬語", "原創練習句：開會、請求、報告、電話與醫院裡的人事壓力"],
+        ["病患、家屬與日常人情", "原創練習句：住院生活、家屬對話、出院復原與介紹所日常"]
+      ].map(([short, subtitle], i) => {
+        const range = `${201 + i * 50}–${250 + i * 50}`;
+        return {part:i + 5, themeClass:`theme-part-${i + 1}`, range, short, title:`【第 ${i + 5} 篇】${short} (${range})`, subtitle, footerRight:"原創練習句"};
+      })
     ];
 
     // =========================================================================
@@ -582,7 +585,7 @@
       [1, "018", "諦(あきら)めるのは、まだ早(はや)い。", "現在放棄還太早了。", "大門未知子・危急時刻"],
       [1, "019", "生(い)きててよかったね。", "還活著真是太好了呢。", "大門未知子・術後微笑"],
       [1, "020", "時間外(じかんがい)なんで、帰(かえ)ります。", "因為下班時間到了，我先回去了。", "大門未知子・準時下班原則"],
-      [1, "021", "私(わたし)、バイトなんで。", "因為我只是打工（派遣）的。", "大門未知子・拒絕加班"],
+      [1, "021", "私(わたし)、バイトなんで。", "因為我只是來打工的。", "大門未知子・拒絕加班"],
       [1, "029", "病院(びょういん)の政治(せいじ)なんて、どうでもいい。", "醫院裡的權力鬥爭，我才不在乎。", "大門未知子・置身事外"],
       [1, "030", "私(わたし)が信(しん)じるのは、自分(じぶん)の腕(うで)だけ。", "我唯一相信的，只有自己的技術。", "大門未知子・職人精神"],
       [1, "031", "医者(いしゃ)に必要(ひつよう)なのは、覚悟(かくご)とスキル。", "醫生需要的是覺悟與技術。", "大門未知子・醫術本質"],
@@ -596,8 +599,8 @@
       [1, "039", "焼肉(やきにく)食(た)べたい！", "我想吃燒肉！", "大門未知子・最愛美食"],
       [1, "040", "今日(きょう)はガッツリ肉(にく)の気分(きぶん)！", "今天完全是大口吃肉的心情！", "大門未知子・術後慶功"],
       [1, "041", "晶(あきら)さん、焼肉(やきにく)奢(おご)って！", "晶叔，請我吃燒肉！", "大門未知子・向所長討賞"],
-      [1, "042", "私(わたし)、銭湯(せんとう)行(い)ってくる。", "我要去泡大眾錢湯了。", "大門未知子・放鬆日常"],
-      [1, "043", "風呂(ふろ)あがりの牛乳(ぎゅうにゅう)は最高(さいこう)！", "泡完澡喝冰牛奶最棒了！", "大門未知子・錢湯標配"],
+      [1, "042", "私(わたし)、銭湯(せんとう)行(い)ってくる。", "我去公共澡堂泡個澡就回來。", "大門未知子・放鬆日常"],
+      [1, "043", "風呂(ふろ)あがりの牛乳(ぎゅうにゅう)は最高(さいこう)！", "泡完澡喝牛奶最棒了！", "大門未知子・錢湯標配"],
       [1, "044", "麻雀(マージャン)しようよ！", "來打麻將吧！", "大門未知子・休閒嗜好"],
       [1, "045", "振(ふ)り込(こ)んだ！また負(ま)けたー！", "放槍了！又輸了！", "大門未知子・牌桌哀號"],
       [1, "046", "晶(あきら)さん、ずるい！", "晶叔，你作弊啦！", "大門未知子・牌桌鬥嘴"],
@@ -610,12 +613,12 @@
       [2, "051", "オペ、始(はじ)めます。", "手術開始。", "大門未知子・執刀宣言"],
       [2, "052", "メス。", "手術刀（Scalpel）。", "手術室・基本指令"],
       [2, "053", "ペアン。", "止血鉗（Péan forceps）。", "手術室・基本指令"],
-      [2, "054", "吸引(きゅういん)。", "吸引器（Suction）。", "手術室・清除血水"],
+      [2, "054", "吸引(きゅういん)。", "抽吸（Suction）！", "手術室・清除血水"],
       [2, "055", "ガーゼ。", "紗布（Gauze）。", "手術室・基本指令"],
       [2, "056", "バイタルは？", "生命徵象（Vital signs）如何？", "確認血壓心跳"],
       [2, "057", "血圧(けつあつ)低下(ていか)！", "血壓下降！", "城之內博美・緊急通報"],
       [2, "058", "心停止(しんていし)！心臓(しんぞう)マッサージ開始(かいし)！", "心跳停止！開始心臟按摩！", "搶救緊急指令"],
-      [2, "059", "除細動器(じょさいどうき)、200ジュール！", "電擊去顫器（AED／Defibrillator），200 焦耳！", "搶救復甦步驟"],
+      [2, "059", "除細動器(じょさいどうき)、200ジュール！", "去顫器（Defibrillator），200 焦耳！", "搶救復甦步驟"],
       [2, "060", "出血(しゅっけつ)が止(と)まらない！", "止不住血了！", "術中突發危機"],
       [2, "061", "結紮(けっさつ)して。", "進行結紮（止血綁線）。", "外科止血動作"],
       [2, "062", "血管(けっかん)、確保(かくほ)。", "血管確保完成。", "掌握血流關鍵"],
@@ -636,9 +639,9 @@
       [2, "077", "インオペにする気(き)？", "你們打算判定為無法手術（Inoperable）嗎？", "大門未知子・質疑放棄治療"],
       [2, "078", "まだ生(い)きてる、諦(あきら)めるな！", "還活著，別放棄！", "大門未知子・強心喊話"],
       [2, "079", "ハイブリッドオペ室(しつ)を準備(じゅんび)して！", "準備複合式手術室（Hybrid OR）！", "複雜手術需求"],
-      [2, "080", "人工(じんこう)心肺(しんぱい)、スタンバイ！", "人工心肺機（Bypass／ECMO），待機！", "高風險心血管手術"],
+      [2, "080", "人工(じんこう)心肺(しんぱい)、スタンバイ！", "人工心肺機，準備待命！", "高風險心血管手術"],
       [2, "081", "輸血(ゆけつ)、4単位(たんい)追加(ついか)！", "追加輸血 4 個單位！", "城之內博美・緊急處置"],
-      [2, "082", "マルチサイトのオペを同時(どうじ)にやる。", "多部位腫瘤同步開刀。", "高難度複合手術"],
+      [2, "082", "マルチサイトのオペを同時(どうじ)にやる。", "要同時在多個部位動手術。", "高難度複合手術"],
       [2, "083", "全摘(ぜんてき)するしかない。", "只能全部摘除了。", "術前研判"],
       [2, "084", "生体(せいたい)肝移植(かんいしょく)、私(わたし)がやります。", "活體肝臟移植，由我來做。", "挑戰超高難度手術"],
       [2, "085", "心拍数(しんぱくすう)、戻(もど)った！", "心跳恢復了！", "城之內博美・確認復甦"],
@@ -648,7 +651,7 @@
       [2, "089", "開胸(かいきょう)します。", "開始開胸。", "胸腔外科術式"],
       [2, "090", "開腹(かいふく)します。", "開始開腹。", "腹部外科術式"],
       [2, "091", "鉗子(かんし)、もっと奥(おく)へ。", "夾鉗再往深處伸一點。", "手術協作指示"],
-      [2, "092", "視野(しや)が見(み)えない、ライトを！", "看不到視野了，調整無影燈！", "照明指示"],
+      [2, "092", "視野(しや)が確保(かくほ)できない、ライトを！", "視野不清，調一下手術燈！", "照明指示"],
       [2, "093", "大丈夫(だいじょうぶ)、数(すう)ミリかわした。", "沒關係，剛好閃過了幾毫米。", "驚險避開血管神經"],
       [2, "094", "昇圧剤(しょうあつざい)、静注(じょうちゅう)！", "靜脈注射升壓劑！", "城之內博美・穩定血壓"],
       [2, "095", "出血点(しゅっけつてん)を探(さが)せ！", "找出出血點！", "急切止血"],
@@ -708,7 +711,7 @@
       [3, "147", "医局(いきょく)のルールに従(したが)え！", "遵守醫局的規矩！", "壓制異己"],
       [3, "148", "私(わたし)たちの仕事(しごと)は、チーム医療(いりょう)だ。", "我們的工作是團隊醫療。", "團隊協作價值"],
       [3, "149", "患者(かんじゃ)を置(お)き去(ざ)りにするな！", "別把病患丟在一旁不管！", "拒絕淪為鬥爭犧牲品"],
-      [3, "150", "オペは、最後(さいご)まで諦(あきら)めたら負(ま)けだ。", "手術只要在最後一刻放棄就輸了。", "醫者骨氣"],
+      [3, "150", "オペは、最後(さいご)の最後(さいご)で諦(あきら)めたら負(ま)けだ。", "手術只要在最後一刻放棄就輸了。", "醫者骨氣"],
 
       // === 第 4 篇 (151–200) ===
       [4, "151", "メロンです。請求書(せいきゅうしょ)です。", "這是哈密瓜。這是請款單。", "神原晶・全劇招牌喜劇橋段"],
@@ -733,16 +736,16 @@
       [4, "170", "生(い)きて家族(かぞく)のもとに帰(かえ)りたい。", "我想活著回到家人身邊。", "病患心願"],
       [4, "171", "病気(びょうき)に勝(か)ちましょう！", "一起戰勝病魔吧！", "鼓勵抗病"],
       [4, "172", "手術(しゅじゅつ)を怖(こわ)がらないで。", "不要害怕手術。", "溫暖安撫"],
-      [4, "173", "また元気(げんき)に歩(ある)けるようになりますよ。", "你很快就能重新健康地走路囉。", "康復願景"],
+      [4, "173", "また元気(げんき)に歩(ある)けるようになりますよ。", "你又能健健康康地走路了喔。", "康復願景"],
       [4, "174", "先生(せんせい)は私(わたし)の命(いのち)の恩人(おんじん)です。", "醫生妳是我的救命恩人。", "病患深深鞠躬"],
       [4, "175", "患者(かんじゃ)の笑顔(えがお)が一番(いちばん)の報酬(ほうしゅう)だ。", "病患的笑容是最棒的報酬。", "醫者初心"],
       [4, "176", "病室(びょうしつ)に花(はな)を飾(かざ)りましょう。", "在病房裡裝飾一些花吧。", "溫馨細節"],
       [4, "177", "無理(むり)はしないで、ゆっくり休(やす)んで。", "別太勉強，好好休息。", "叮囑休養"],
-      [4, "178", "先生(せんせい)、またお肉(にく)食(た)べに行(い)こうね！", "醫生，下次再一起去吃燒肉吧！", "博美與未知子・日常約定"],
+      [4, "178", "先生(せんせい)、またお肉(にく)食(た)べに行(い)こうね！", "醫生，下次再一起去吃肉吧！", "博美與未知子・日常約定"],
       [4, "179", "約束(やくそく)だよ！", "說好了喔！", "溫馨約定"],
       [4, "180", "命(いのち)を救(すく)うのに、理由(りゆう)なんていらない。", "拯救生命不需要任何理由。", "大門未知子・哲學名言"],
       [4, "181", "手術(しゅじゅつ)の前(まえ)に、患者(かんじゃ)の顔(かお)をよく見(み)なさい。", "動手術前，要仔細看清楚病患的臉。", "師父傳承的教誨"],
-      [4, "182", "ただの病気(びょうき)じゃない、一人(ひとり)の人間(にんげん)なんだ。", "那不只是個疾病，而是一個活生生的人。", "人文關懷"],
+      [4, "182", "私(わたし)たちが診(み)ているのは、病気(びょうき)じゃない、一人(ひとり)の人間(にんげん)なんだ。", "我們診治的不是疾病，而是一個活生生的人。", "人文關懷"],
       [4, "183", "おばあちゃん、長生(ながい)きしてね。", "老奶奶，要長命百歲喔。", "溫柔叮嚀"],
       [4, "184", "奇跡(きせき)は起(お)きるんじゃない、起(お)こすんだ。", "奇蹟不是自然發生的，而是親手創造出來的。", "熱血金句"],
       [4, "185", "神様(かみさま)にお願(ねが)いしても、オペは進(すす)まない。", "光向神明祈禱，手術是不會進行下去的。", "大門未知子・務實宣言"],
@@ -815,7 +818,6 @@
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const matchCount = document.getElementById('matchCount');
-    const quickJumpNav = document.getElementById('quickJumpNav');
     const toast = document.getElementById('toast');
     const toastText = document.getElementById('toastText');
 
@@ -922,6 +924,7 @@
 
     // 語音會唸錯的漢字，朗讀時改用假名（畫面文字不變）；註解是原本的誤讀。
     const spokenKana = [
+      [/今朝/g, 'けさ'],                 // いまあさ；要排在「朝から」之前
       [/行(?=っ)/g, 'い'],              // おこなって
       [/誰(?=[？?。！!]|$)/g, 'だれ'],   // すい（只有句尾會錯）
       [/明日/g, 'あした'],               // あす，與標示的假名不同
@@ -941,6 +944,22 @@
       [/4(?=単位)/g, 'よん'],            // よ
       [/200(?=ジュール)/g, 'にひゃく'],
       [/除細動器/g, 'じょさいどうき'],   // じょさいどううつわ
+      // 以下多為 201–400 的句子；沒有註解的是讀音無法確認，固定用標示的假名。
+      [/どちら様/g, 'どちらさま'],       // どちらよう
+      [/参加する方/g, '参加するかた'],   // ほう
+      [/一日(?=いくら|削)/g, 'いちにち'], // ついたち
+      [/一日中/g, 'いちにちじゅう'],
+      [/開け(?=たまま)/g, 'あけ'],       // ひらけ
+      [/開け(?=ること)/g, 'ひらけ'],
+      [/いつから入れ/g, 'いつからはいれ'], // いれ
+      [/家(?=のことは)/g, 'うち'],
+      [/家(?=の明)/g, 'いえ'],
+      [/治(?=したい)/g, 'なお'],
+      [/二週間後/g, 'にしゅうかんご'],
+      [/三日後/g, 'みっかご'],
+      [/放(?=って)/g, 'ほう'],
+      [/日本(?=に住)/g, 'にほん'],
+      [/何(?=か隠|か悪|か失|か食)/g, 'なに'],
       [/焙煎所/g, '焙煎じょ'],           // ばいせんしょ
       [/紹介所/g, '紹介じょ'],           // しょうかいしょ
       [/歳暮/g, 'せいぼ'],               // さいぼ
@@ -1019,7 +1038,7 @@
         if (!match || match[1] <= document.getElementById('buildId').textContent.trim()) return;
         newerBuild = true;
         refreshButton.textContent = '↻ 更新';
-        if (lessonDialog.open || utterance || document.hidden || searchInput.value || infoDialog.open) {
+        if (lessonDialog.open || el('words').open || utterance || document.hidden || searchInput.value || infoDialog.open) {
           showToast('有新版，點右上角 ↻ 更新');
         } else refreshButton.click();
       } catch {
@@ -1073,7 +1092,7 @@
       textarea.focus();
       textarea.select();
       try {
-        document.execCommand('copy');
+        if (!document.execCommand('copy')) throw new Error('copy failed');
         showToast(`已複製 #${item.id}`);
       } catch (err) {
         showToast('複製失敗，請手動選取');
@@ -1104,13 +1123,17 @@
       zhDiv.textContent = item.zh;
 
       const tagDiv = document.createElement('div');
-      tagDiv.className = 'text-[11px] sm:text-xs text-slate-400 mt-1 tracking-wide';
+      tagDiv.className = 'quote-tag text-[11px] sm:text-xs text-slate-400 mt-1 tracking-wide';
+      tagDiv.title = item.tag;
       tagDiv.textContent = item.tag;
 
       const meta = document.createElement('div');
       meta.className = 'quote-meta';
       meta.append(zhDiv, tagDiv);
-      body.append(jpDiv, meta);
+      const foot = document.createElement('div');
+      foot.className = 'quote-foot';
+      foot.append(meta);
+      body.append(jpDiv, foot);
 
       // 右側低調互動按鈕（列印時隱藏）
       const actions = document.createElement('div');
@@ -1150,7 +1173,7 @@
 
       card.appendChild(badge);
       card.appendChild(body);
-      card.appendChild(actions);
+      foot.append(actions);
 
       return card;
     }
@@ -1239,7 +1262,6 @@
       updatePlayer();
       matchCount.textContent = `${totalMatched} 句`;
       emptyState.classList.toggle('hidden', totalMatched > 0);
-      quickJumpNav.style.display = course.key === 'dx' && activeTab === 'all' ? '' : 'none';
     }
 
     // 套用字級縮放
@@ -1250,16 +1272,15 @@
       document.documentElement.style.setProperty('--zh-font-size', `${zhSize}rem`);
     }
 
-    // 綁定頁籤切換事件
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeTab = btn.dataset.tab;
-        renderPosters();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
+    // 切換篇幅
+    const partSelect = document.getElementById('partSelect');
+    partSelect.onchange = () => {
+      activeTab = partSelect.value;
+      renderPosters();
+      const bar = document.querySelector('.player').closest('header');
+      const top = postersRoot.getBoundingClientRect().top;
+      if (top < bar.offsetHeight) window.scrollBy({top:top - bar.offsetHeight - 6, behavior:'instant'});
+    };
 
     // 綁定工具列控制按鈕
     document.getElementById('toggleFuriganaBtn').addEventListener('click', () => {
@@ -1325,9 +1346,11 @@
 
     const el = id => document.getElementById(id);
     const lessonDialog = el('lesson');
+    // 離線時舊快取可能還沒有 doctor-more.js；少了它仍要能使用前 200 句。
+    const moreQuotes = typeof doctorMore === 'undefined' ? [] : doctorMore;
     const courses = [
       {key:'dx', title:'Doctor-X', subtitle:'派遣女醫 X · 主題選句', image:'doctor-x.jpg',
-       parts:doctorParts, quotes:RAW_QUOTES.map(row=>toQuote([...row, materials.dx[row[1]]]))},
+       parts:doctorParts, quotes:[...RAW_QUOTES.map(row=>toQuote([...row, materials.dx[row[1]]])), ...moreQuotes.map(toQuote)]},
       {key:'cafe',title:'雨宿咖啡館',subtitle:'原創短劇 · 咖啡店會話',image:'cafe.jpg',
        parts:['雨天初遇','再次相遇'].map((title,i)=>({
          part:i+1,themeClass:'theme-part-2',title:'第 '+(i+1)+' 幕 · '+title,
@@ -1356,9 +1379,17 @@
       }
       el('resumeStudy').textContent=course.last?'繼續學習 #'+course.last.id+' →':'開始學習 →';
     }
-    function saveProgress() {
-      try { localStorage.setItem('drama-progress-'+course.key,JSON.stringify({done:[...learned],last:course.last.id})); }
-      catch {el('saveWarning').hidden=false;}
+    // 先讀回最新紀錄再更新，避免同時開兩個視窗時互相覆蓋。
+    function saveProgress(markChanged = false) {
+      try {
+        const key='drama-progress-'+course.key;
+        const stored=JSON.parse(localStorage.getItem(key)||'{}');
+        const done=new Set(Array.isArray(stored?.done)?stored.done:learned);
+        if (markChanged) learned.has(selected.id) ? done.add(selected.id) : done.delete(selected.id);
+        localStorage.setItem(key,JSON.stringify({done:[...done],last:course.last.id}));
+        learned=course.done=new Set(QUOTES.filter(q=>done.has(q.id)).map(q=>q.id));
+        for (const q of QUOTES) el('quote-'+q.id)?.classList.toggle('mastered',learned.has(q.id));
+      } catch {el('saveWarning').hidden=false;}
       paintProgress();
     }
     function choose(c) {
@@ -1367,11 +1398,8 @@
       try { localStorage.setItem('last-drama',c.key); } catch { el('saveWarning').hidden=false; }
       course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
       searchInput.value=''; activeTab='all';
-      document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
-        btn.hidden=i>PARTS.length;
-        btn.textContent=i?'第 '+i+(c.key==='dx'?' 篇':' 幕'):'全部 '+QUOTES.length+' 句';
-        btn.classList.toggle('active',!i);
-      });
+      partSelect.replaceChildren(new Option('全部 '+QUOTES.length+' 句','all'),
+        ...PARTS.map(p=>new Option('第 '+p.part+(c.key==='dx'?' 篇 ':' 幕 ')+p.range+(p.short?' '+p.short:''),p.part)));
       el('courseTitle').textContent=c.title;
       const url=new URL(location.href);
       url.searchParams.set('drama',c.key);
@@ -1383,7 +1411,7 @@
     }
     el('resumeStudy').onclick=()=>{
       activeTab='all';searchInput.value='';
-      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab==='all'));
+      partSelect.value='all';
       renderPosters();
       openLesson(course.last||QUOTES[0]);
     };
@@ -1396,7 +1424,7 @@
     el('mark').onclick=()=>{
       if(learned.has(selected.id)) learned.delete(selected.id);
       else learned.add(selected.id);
-      paintMark();saveProgress();
+      paintMark();saveProgress(true);
     };
     function openLesson(item) {
       stopSpeech();
@@ -1423,7 +1451,7 @@
       el('lineAudio').onclick=()=>{stopSpeech();play(item)};
       ex.onclick=()=>{stopSpeech();play({...item,plainJp:getPlainJapanese(example)})};
       el('audioOff').onclick=stopSpeech;
-      const list=getVisibleQuotes(),i=list.indexOf(item);
+      const visible=getVisibleQuotes(),list=visible.includes(item)?visible:QUOTES,i=list.indexOf(item);
       el('previous').disabled=i<=0;el('following').disabled=i>=list.length-1;
       el('previous').onclick=()=>openLesson(list[i-1]);
       el('following').onclick=()=>openLesson(list[i+1]);
@@ -1440,8 +1468,10 @@
     }
     choose(courses.find(c=>c.key===initialDrama)||courses[0]);
 
-    el('loadNotice').remove();
+    if (moreQuotes.length) el('loadNotice').remove();
+    else el('loadNotice').textContent='第 5–8 篇尚未載入，請連網後重新整理。';
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
+  <script src="words.js"></script>
 </body>
 </html>
