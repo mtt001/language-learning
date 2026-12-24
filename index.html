@@ -360,7 +360,7 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261224-181747</span></div>
+        <div>Build ID：<span id="buildId">DXJA-20261224-213205</span></div>
         <div>建置時間：2026-12-22 20:30:37（台北）</div>
       </div>
     </section>
@@ -500,7 +500,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261224-181747 · 建置時間 2026-12-24 18:17:47（台北）
+    Build ID DXJA-20261224-213205 · 建置時間 2026-12-24 21:32:05（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -920,6 +920,19 @@
       return list[index + 1] || (loop ? list[0] : null);
     }
 
+    // 語音會唸錯的漢字，朗讀時改用假名（畫面文字不變）；註解是原本的誤讀。
+    const spokenKana = [
+      [/行(?=っ)/g, 'い'],              // おこなって
+      [/誰(?=[？?。！!]|$)/g, 'だれ'],   // すい（只有句尾會錯）
+      [/明日/g, 'あした'],               // あす，與標示的假名不同
+      [/朝(?=から)/g, 'あさ'],           // ちょう
+      [/後(?=の水)/g, 'あと'],           // のち
+      [/海(?=を見)/g, 'うみ'],           // かい
+      [/許(?=さん)/g, 'ゆる'],           // きょ（當成姓氏「許さん」）
+      [/静注/g, 'じょうちゅう'],         // せいちゅう
+      [/東帝/g, 'とうてい'],             // ひがしみかど
+    ];
+
     function play(item, number = 1) {
       if (!item) { stopSpeech(); showToast('目前沒有可朗讀的台詞'); return; }
       current = item;
@@ -928,8 +941,8 @@
       try {
         const text = item.plainJp.replace(/（[^）]*）/g, '').trim();
         // 用實際句子比對，避免其他劇集的 005 或延伸例句沿用原句讀音。
-        const spoken = text === '患者は、私が救う。' ? 'かんじゃわ、わたしがすくう。' : text.replace(/行(?=っ)/g, 'い');
-        // 「行って」會被誤讀成「おこなって」，改用假名（上一行）；「御意」單獨唸太短促，固定用慢速。
+        const spoken = text === '患者は、私が救う。' ? 'かんじゃわ、わたしがすくう。' : spokenKana.reduce((t, [kanji, kana]) => t.replace(kanji, kana), text);
+        // 「御意」單獨唸太短促，固定用慢速。
         const clipped = /^(御意[、。！]?)+$/.test(text);
         const u = new SpeechSynthesisUtterance(spoken);
         utterance = u;
