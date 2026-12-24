@@ -12,9 +12,17 @@
 .words-bar button:disabled{opacity:.45}
 .words-bar output{font-size:13px;color:#a7f3d0}
 .words-bar #closeWords{width:44px;padding:0;font-size:24px;background:none;margin-left:auto}
+.word-player{padding-top:0}
+.word-player label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 5px 0 10px;border-radius:10px;background:#233248;font-size:14px;font-weight:600;white-space:nowrap}
+.word-player label select{min-height:32px;padding:0 4px;background:#0f172a}
+.word-player button{font-weight:600}
+.word-player #wordsPlay{background:#087466}
+.word-player #wordsStop{background:#8f1239}
+.word-player #wordsNext{border:1px solid #be3455}
+.word-player #wordDirection{margin-left:auto}
 #wordWarning{padding:6px 12px;background:#fff0d9;color:#7a4300;font-size:14px}
 #words .word-detail-head button:disabled{opacity:.6}
-#wordGrid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:max-content;gap:6px;padding:10px}
+#wordGrid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));grid-auto-rows:max-content;gap:6px;padding:10px}
 .word{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:4px 10px 6px;min-height:58px;border-radius:10px;background:white;border:1px solid #cfdfeb;border-left:4px solid #b9cddd}
 .word.learning{border-left-color:#e08a00}
 .word.known{border-left-color:#087466;background:#effaf6}
@@ -33,7 +41,7 @@
 .word-source .jp-line{color:#0b2040;line-height:2.1}
 .word-source p{font-size:14px;color:#44617b}
 .word-source button{margin:6px 8px 0 0}
-#words.reviewing #wordGrid,#words.reviewing #wordDetail,#words.reviewing .words-bar>:not(h2):not(#closeWords){display:none}
+#words.reviewing #wordGrid,#words.reviewing #wordDetail,#words.reviewing .words-bar:not(.word-player)>:not(h2):not(#closeWords),#words.reviewing :is(#wordsPlay,#wordsNext,#wordDirection,#startReview){display:none}
 #wordReview{flex:1;min-height:0;overflow:auto;width:min(100%,620px);margin:0 auto;padding:16px}
 .review-left{text-align:center;color:#44617b;font-size:14px}
 #wordReview .review-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:210px;margin:10px 0;border:1px solid #b9d3e5;border-radius:18px;background:white}
@@ -50,6 +58,8 @@
  #words{width:100vw;height:100dvh;border-radius:0}
  #wordGrid{grid-template-columns:1fr 1fr;padding:7px}
  .words-bar h2{flex:1}
+ .word-player label{padding:0 4px}
+ .word-player label span{display:none}
  .words-bar #closeWords{order:-1;margin-left:0}
 }
 @media print{#words{display:none!important}}

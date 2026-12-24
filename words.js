@@ -16,9 +16,18 @@
     for (const piece of text.split(/[；;]/)) {
       const m = piece.trim().match(/^([^（）・]+)(?:（([ぁ-んァ-ヶー]+)）)?・([^・]+)・(.+)$/);
       if (m) found.push({word:m[1], reading:m[2] || '', kind:m[3], meaning:m[4]});
-      else if (found.length) found.at(-1).meaning += '；' + piece.trim();
+      else if (found.length) found.at(-1).meaning = mergeMeaning(found.at(-1).meaning, piece.trim());
     }
     return found;
+  }
+
+  // 合併釋義，已經有的意思不再重複（比對時忽略括號裡的說明）。
+  function mergeMeaning(known, added) {
+    const parts = text => text.split(/[、；／](?![^（]*）)/);
+    const bare = text => text.replace(/（[^）]*）/g, '').trim();
+    const have = new Set(parts(known).map(bare));
+    const fresh = parts(added).filter(p => !have.has(bare(p)) && have.add(bare(p)));
+    return fresh.length ? known + '；' + fresh.join('、') : known;
   }
 
   function wordsOf(c) {
@@ -29,7 +38,7 @@
       const known = byKey.get(key);
       if (known) {
         known.quotes.push(quote);
-        if (!known.meaning.split('；').includes(entry.meaning)) known.meaning += '；' + entry.meaning;
+        known.meaning = mergeMeaning(known.meaning, entry.meaning);
       }
       else byKey.set(key, {...entry, key, level:quote.lesson[0], quotes:[quote]});
     }
@@ -70,6 +79,42 @@
   }
   // 單字直接唸假名，讀音才會和標示一致。
   const speakWord = w => speak(w.reading || w.word);
+
+  // 連續播放：依目前篩選的順序，每個字唸完設定的次數再換下一個。
+  function nextWord(w) {
+    const order = wordsOf(course), i = order.indexOf(w);
+    return shown.find(x => order.indexOf(x) > i) || shown[0];
+  }
+  function wordItem(w) {
+    return {id:'word', word:w, plainJp:w.reading || w.word, next:() => {
+      const following = nextWord(w);
+      if (!following) return null;
+      focusWord(following);
+      return wordItem(following);
+    }};
+  }
+  function focusWord(w) {
+    showDetail(w);
+    grid.children[shown.indexOf(w)]?.scrollIntoView({block:'nearest'});
+  }
+  function playFrom(w, keepGoing) {
+    stopSpeech();
+    if (!w) return;
+    loop = keepGoing;
+    focusWord(w);
+    play(wordItem(w));
+  }
+  function paintPlayer() {
+    if (!opened) return;
+    const speaking = Boolean(utterance);
+    el('wordsPlay').setAttribute('aria-pressed', String(loop));
+    el('wordsPlay').textContent = loop ? '▶ 連播中' : '▶ 連續播放';
+    el('wordsStop').disabled = !speaking;
+    // 連播時不讓報讀軟體跟著唸每一張說明。
+    detail.setAttribute('aria-live', loop ? 'off' : 'polite');
+    const at = shown.indexOf(current?.word);
+    el('wordsProgress').textContent = speaking ? (at < 0 ? '' : (at + 1) + ' / ' + shown.length + ' · ') + '第 ' + pass + ' / ' + repeats.value + ' 次' : '';
+  }
 
   function node(tag, className, text) {
     const n = document.createElement(tag);
@@ -148,7 +193,7 @@
     shown = all.filter(w => (status.value === 'all' || (status.value === 'due' ? isDue(w) : stateOf(w) === status.value)) &&
       (!query || (w.word + w.reading + w.meaning + w.kind + w.level).toLowerCase().includes(query)));
     grid.replaceChildren(...shown.map(w => {
-      const b = button('', () => { speakWord(w); showDetail(w); }, 'word ' + stateOf(w));
+      const b = button('', () => playFrom(w, loop), 'word ' + stateOf(w));
       b.setAttribute('aria-pressed', String(w === active));
       b.append(japanese(w), node('span', 'word-zh', w.meaning));
       return b;
@@ -160,6 +205,8 @@
     el('wordCount').textContent = shown.length + ' 字 · 已熟 ' + known + ' / ' + all.length;
     el('startReview').textContent = '開始複習（' + Math.min(20, shown.filter(isDue).length) + '）';
     el('startReview').disabled = !shown.some(isDue);
+    el('wordsPlay').disabled = el('wordsNext').disabled = !shown.length;
+    paintPlayer();
   }
 
   // 複習：先出現目前篩選中到期的字，每回最多 20 個；不熟的字本回會再出現。
@@ -221,9 +268,11 @@
   function openWords() {
     stopSpeech();
     before = current;
+    el('wordsRate').value = speechRate.value;
+    el('wordsRepeat').value = repeats.value;
     opened = true;
     el('wordsTitle').textContent = course.title + ' 單字表';
-    scope.replaceChildren(new Option('全部', 'all'), ...PARTS.map(p => new Option('第 ' + p.part + (course.key === 'dx' ? ' 篇' : ' 幕') + '（' + p.range + '）', p.part)));
+    scope.replaceChildren(new Option('全部', 'all'), ...partOptions(p => '第 ' + p.part + (course.key === 'dx' ? ' 篇' : ' 幕') + '（' + (p.short || p.range) + '）'));
     scope.value = activeTab;
     search.value = '';
     status.value = 'all';
@@ -243,6 +292,20 @@
     setView(false);
   }
   function closeWords() { dialog.close(); tidy(); }
+
+  // 語速與重複次數和主畫面共用同一組設定。
+  for (const [mine, main] of [[el('wordsRate'), speechRate], [el('wordsRepeat'), repeats]]) {
+    mine.append(...[...main.options].map(o => new Option(o.text, o.value)));
+    mine.onchange = () => { main.value = mine.value; main.onchange(); };
+  }
+  el('wordsPlay').onclick = () => {
+    if (loop) { loop = false; updatePlayer(); return; } // 唸完這個字就停
+    if (current?.word && utterance) { loop = true; updatePlayer(); return; }
+    playFrom(shown.includes(active) ? active : shown[0], true);
+  };
+  el('wordsStop').onclick = stopSpeech;
+  el('wordsNext').onclick = () => playFrom(active ? nextWord(active) : shown[0], loop);
+  onPlayerChange = paintPlayer;
 
   el('wordsButton').onclick = openWords;
   el('startReview').onclick = startReview;
