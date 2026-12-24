@@ -324,7 +324,7 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261224-172637</span></div>
+        <div>Build ID：<span id="buildId">DXJA-20261224-175636</span></div>
         <div>建置時間：2026-12-22 20:30:37（台北）</div>
       </div>
     </section>
@@ -465,7 +465,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261224-172637 · 建置時間 2026-12-24 17:26:37（台北）
+    Build ID DXJA-20261224-175636 · 建置時間 2026-12-24 17:56:36（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -854,8 +854,7 @@
     // Safari、iPhone / iPad 與網路聲音（如 Google 日本語）維持原值，避免過慢。
     const isMacChrome = !isIOS && /Macintosh.*Chrome\//.test(navigator.userAgent);
     const speechRate = document.getElementById('speechRate');
-    function playbackRate() {
-      const rate = Number(speechRate.value);
+    function playbackRate(rate) {
       return isMacChrome && selectedVoice()?.localService ? ({0.7: 0.1, 0.85: 0.5}[rate] ?? rate) : rate;
     }
     speechRate.onchange = replayCurrent;
@@ -893,13 +892,15 @@
       try {
         const text = item.plainJp.replace(/（[^）]*）/g, '').trim();
         // 用實際句子比對，避免其他劇集的 005 或延伸例句沿用原句讀音。
-        const spoken = text === '患者は、私が救う。' ? 'かんじゃわ、わたしがすくう。' : text;
+        const spoken = text === '患者は、私が救う。' ? 'かんじゃわ、わたしがすくう。' : text.replace(/行(?=っ)/g, 'い');
+        // 「行って」會被誤讀成「おこなって」，改用假名（上一行）；「御意」單獨唸太短促，固定用慢速。
+        const clipped = /^(御意[、。！]?)+$/.test(text);
         const u = new SpeechSynthesisUtterance(spoken);
         utterance = u;
         u.lang = 'ja-JP';
         const voice = selectedVoice();
         if (voice) u.voice = voice;
-        u.rate = playbackRate();
+        u.rate = playbackRate(clipped ? Math.min(0.7, Number(speechRate.value)) : Number(speechRate.value));
         u.onend = () => {
           if (utterance !== u) return;
           utterance = null;
