@@ -362,8 +362,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-072356</span></div>
-        <div>建置時間 2026-12-25 07:23:56（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-075335</span></div>
+        <div>建置時間 2026-12-25 07:53:35（台北）</div>
       </div>
     </section>
   </dialog>
@@ -500,7 +500,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-072356 · 建置時間 2026-12-25 07:23:56（台北）
+    Build ID DXJA-20261225-075335 · 建置時間 2026-12-25 07:53:35（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -515,19 +515,19 @@
     // 篇章設定：第 1 篇是劇中台詞，其餘是延伸學習內容（201–400 的資料在 doctor-more.js）
     // =========================================================================
     const doctorParts = [
-      {part:1, themeClass:"theme-part-1", range:"51 句", short:"劇中台詞", title:"【第 1 篇】劇中台詞・常用優先",
+      {part:1, themeClass:"theme-part-1", short:"劇中台詞", title:"【第 1 篇】劇中台詞・常用優先",
         subtitle:"藍色標籤是首次出現的集數，例如 S1E2＝第 1 季第 2 集；「？」表示未能確認", footerRight:"劇中台詞"},
       ...[
-        ["大門風格短句", "004–050", "以大門未知子的口吻練習：表達立場、拒絕與日常"],
-        ["手術室與急診", "051–100", "手術室用語、醫療術語與急救指令"],
-        ["醫局群像", "102–150", "以醫局為背景：階級、權力與職場衝突"],
-        ["介紹所與病患", "152–200", "介紹所日常、請款、病患互動與鼓勵的話"],
-        ["自由外科醫的一天", "201–250", "自我介紹、術前說明、表達專業意見與下班後的日常"],
-        ["急診與手術室・進階", "251–300", "救護交接、問診、檢查判讀、術中合作與術後交班"],
-        ["醫局會議與職場敬語", "301–350", "開會、請求、報告、電話與醫院裡的人事壓力"],
-        ["病患、家屬與日常人情", "351–400", "住院生活、家屬對話、出院復原與介紹所日常"]
-      ].map(([short, range, subtitle], i) => ({part:i + 2, themeClass:`theme-part-${(i + 1) % 4 + 1}`, range, short, group:"延伸學習內容",
-        title:`【延伸學習內容・第 ${i + 2} 篇】${short} (${range})`, subtitle:"非劇中台詞，或查不到出處・" + subtitle, footerRight:"延伸學習內容"}))
+        ["大門風格短句", "以大門未知子的口吻練習：表達立場、拒絕與日常"],
+        ["手術室與急診", "手術室用語、醫療術語與急救指令"],
+        ["醫局群像", "以醫局為背景：階級、權力與職場衝突"],
+        ["介紹所與病患", "介紹所日常、請款、病患互動與鼓勵的話"],
+        ["自由外科醫的一天", "自我介紹、術前說明、表達專業意見與下班後的日常"],
+        ["急診與手術室・進階", "救護交接、問診、檢查判讀、術中合作與術後交班"],
+        ["醫局會議與職場敬語", "開會、請求、報告、電話與醫院裡的人事壓力"],
+        ["病患、家屬與日常人情", "住院生活、家屬對話、出院復原與介紹所日常"]
+      ].map(([short, subtitle], i) => ({part:i + 2, themeClass:`theme-part-${(i + 1) % 4 + 1}`, short, group:"延伸學習內容",
+        title:`【延伸學習內容・第 ${i + 2} 篇】${short}`, subtitle:"非劇中台詞，或查不到出處・" + subtitle, footerRight:"延伸學習內容"}))
     ];
 
     // =========================================================================
@@ -540,7 +540,7 @@
       "101": ["S1E8？", "查到最早的紀錄是第 1 季第 8 集，可能更早就出現過。"],
       "151": ["S1E7？", "查到最早送哈密瓜的紀錄是第 1 季第 7 集，可能更早就出現過。觀眾票選第 3 名。"],
       "007": ["旁白", "劇中反覆使用的旁白。"],
-      "008": ["旁白", "劇中反覆使用的旁白，接在 007 後面。"],
+      "008": ["旁白", "劇中反覆使用的旁白，接在「群れを嫌い…」後面。"],
       "003": ["S1E1", "第 1 季第 1 集重新簽約時提出的條件；文字為大意，不是逐字台詞。"],
       "401": ["S1E1", "第 1 季第 1 集，城之內首次向大門致意。"],
       "402": ["", "觀眾票選第 9 名，但來源未註明集數。"],
@@ -988,7 +988,7 @@
       continuous.setAttribute('aria-pressed', String(loop));
       continuous.textContent = loop ? '▶ 連播中' : '▶ 連續播放';
       stopButton.disabled = !utterance;
-      progress.textContent = utterance ? '#' + current.id + ' · ' + pass + '/' + repeats.value + (skip ? ' → 下一句' : '') : '';
+      progress.textContent = utterance ? (current.no ? '#' + current.no + ' · ' : '') + pass + '/' + repeats.value + (skip ? ' → 下一句' : '') : '';
       postersRoot.querySelector('.playing')?.classList.remove('playing');
       if (lessonDialog.open) el('audioOff').textContent=utterance?'■ 停止 '+pass+'/'+repeats.value:'■ 停止';
       if (utterance) document.getElementById('quote-' + current.id)?.classList.add('playing');
@@ -1163,7 +1163,7 @@
       return QUOTES.filter(item => {
         if (activeTab !== 'all' && String(item.part) !== activeTab) return false;
         if (!query) return true;
-        return item.id.includes(query) || item.plainJp.toLowerCase().includes(query) ||
+        return item.no.includes(query) || item.plainJp.toLowerCase().includes(query) ||
           item.rawJp.toLowerCase().includes(query) || item.readings.toLowerCase().includes(query) ||
           item.zh.toLowerCase().includes(query) || item.tag.toLowerCase().includes(query) ||
           (item.source || '').toLowerCase().includes(query);
@@ -1189,7 +1189,7 @@
 
     // 複製台詞（使用 document.execCommand('copy') 確保 iFrame 環境相容）
     function copyQuote(item) {
-      const textToCopy = `#${item.id} ${item.plainJp}\n${item.zh}（${item.tag}${item.source ? '・' + item.source : ''}）`;
+      const textToCopy = `#${item.no} ${item.plainJp}\n${item.zh}（${item.tag}${item.source ? '・' + item.source : ''}）`;
       const textarea = document.createElement('textarea');
       textarea.value = textToCopy;
       textarea.style.position = 'fixed';
@@ -1200,7 +1200,7 @@
       textarea.select();
       try {
         if (!document.execCommand('copy')) throw new Error('copy failed');
-        showToast(`已複製 #${item.id}`);
+        showToast(`已複製 #${item.no}`);
       } catch (err) {
         showToast('複製失敗，請手動選取');
       } finally {
@@ -1216,7 +1216,7 @@
 
       const badge = document.createElement('div');
       badge.className = 'quote-badge shrink-0 mt-1.5 w-10 h-7 rounded-full text-white text-xs font-black flex items-center justify-center tracking-wider';
-      badge.textContent = item.id;
+      badge.textContent = item.no;
 
       const body = document.createElement('div');
       body.className = 'quote-body min-w-0 flex-1';
@@ -1257,7 +1257,7 @@
       const speakBtn = document.createElement('button');
       speakBtn.type = 'button';
       speakBtn.title = '日文語音朗讀';
-      speakBtn.setAttribute('aria-label', `朗讀 #${item.id}`);
+      speakBtn.setAttribute('aria-label', `朗讀 #${item.no}`);
       speakBtn.className = 'w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-sky-300 border border-slate-700/70 flex items-center justify-center text-xs transition cursor-pointer';
       speakBtn.textContent = '🔊';
       speakBtn.addEventListener('click', () => {
@@ -1270,7 +1270,7 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.title = '複製此句日文與中文';
-      copyBtn.setAttribute('aria-label', `複製 #${item.id}`);
+      copyBtn.setAttribute('aria-label', `複製 #${item.no}`);
       copyBtn.className = 'w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-300 border border-slate-700/70 flex items-center justify-center text-xs transition cursor-pointer';
       copyBtn.textContent = '📋';
       copyBtn.addEventListener('click', () => copyQuote(item));
@@ -1279,7 +1279,7 @@
       const book = document.createElement('button');
       book.title = '深入學習';
       book.className = 'book';
-      book.setAttribute('aria-label', '深入學習 #' + item.id);
+      book.setAttribute('aria-label', '深入學習 #' + item.no);
       book.textContent = '📖';
       book.onclick = () => openLesson(item);
       card.classList.toggle('mastered', learned.has(item.id));
@@ -1338,7 +1338,7 @@
             ${course.title} · ${QUOTES.length} 句
           </h1>
           <div class="sheet-banner-pill inline-block px-4 sm:px-5 py-1.5 rounded-full text-white text-xs sm:text-base font-bold tracking-wide mb-2.5">
-            ${partMeta.title}
+            ${partMeta.title} (${partMeta.range})
           </div>
           <p class="text-slate-300 text-xs sm:text-sm font-medium tracking-wide">
             ${partMeta.subtitle}
@@ -1470,7 +1470,7 @@
     const lessonDialog = el('lesson');
     // 離線時舊快取可能還沒有 doctor-more.js；少了它仍要能使用前 200 句。
     const moreQuotes = typeof doctorMore === 'undefined' ? [] : doctorMore;
-    // 劇中台詞排在最前面，其餘往後順移一篇；編號不變，學習進度才不會錯位。
+    // 劇中台詞排在最前面，其餘往後順移一篇；id 是進度紀錄用的識別碼，永遠不改；畫面顯示的是 numberQuotes 給的連號 no。
     function arrangeDoctor(quotes) {
       for (const quote of quotes) {
         const source = DRAMA_SOURCES[quote.id];
@@ -1480,17 +1480,25 @@
       const drama = DRAMA_ORDER.map(id => quotes.find(quote => quote.id === id));
       return [...drama, ...quotes.filter(quote => !quote.source)];
     }
+    function numberQuotes(course) {
+      course.quotes.forEach((quote, i) => { quote.no = String(i + 1).padStart(3, '0'); });
+      for (const part of course.parts) {
+        const own = course.quotes.filter(quote => quote.part === part.part);
+        part.range = own.length ? own[0].no + '–' + own[own.length - 1].no : '尚未載入';
+      }
+    }
     const courses = [
       {key:'dx', title:'Doctor-X', subtitle:'劇中台詞＋延伸學習', image:'doctor-x.jpg',
        parts:doctorParts, quotes:arrangeDoctor([...DRAMA_QUOTES, ...RAW_QUOTES.map(row=>[...row, materials.dx[row[1]]]), ...moreQuotes].map(toQuote))},
       {key:'cafe',title:'雨宿咖啡館',subtitle:'原創短劇 · 咖啡店會話',image:'cafe.jpg',
        parts:['雨天初遇','再次相遇'].map((title,i)=>({
          part:i+1,themeClass:'theme-part-2',title:'第 '+(i+1)+' 幕 · '+title,
-         range:i?'011–020':'001–010',subtitle:'雨宿り喫茶店',footerRight:title
+         subtitle:'雨宿り喫茶店',footerRight:title
        })),quotes:materials.cafe.map(toQuote)}
     ];
     let course, PARTS, QUOTES, learned, selected;
     for (const c of courses) {
+      numberQuotes(c);
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem('drama-progress-'+c.key)) || {}; }
       catch { el('saveWarning').hidden=false; }
@@ -1509,7 +1517,7 @@
         c.tile.querySelector('span').textContent='已學 '+c.done.size+' / '+c.quotes.length+' 句';
         c.tile.querySelector('progress').value=c.done.size;
       }
-      el('resumeStudy').textContent=course.last?'繼續學習 #'+course.last.id+' →':'開始學習 →';
+      el('resumeStudy').textContent=course.last?'繼續學習 #'+course.last.no+' →':'開始學習 →';
     }
     // 先讀回最新紀錄再更新，避免同時開兩個視窗時互相覆蓋。
     function saveProgress(markChanged = false) {
@@ -1578,7 +1586,7 @@
       course.last=item;
       saveProgress();
       const [level,vocab,grammar,usage,example,translation]=item.lesson;
-      el('lessonName').textContent=course.title+' · #'+item.id+' 深入學習';
+      el('lessonName').textContent=course.title+' · #'+item.no+' 深入學習';
       const body=el('lessonBody');
       body.innerHTML='<div class="level"></div><div class="jp-line" lang="ja">'+item.rubyHtml+'</div><p></p><button id="lineAudio">▶ 原句跟讀</button><button id="audioOff">■ 停止</button>';
       body.firstChild.textContent='JLPT '+level+'（估計） · '+item.tag;

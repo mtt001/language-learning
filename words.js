@@ -147,7 +147,7 @@
       jp.innerHTML = quote.rubyHtml;
       line.append(jp, node('p', '', quote.zh),
         button('🔊 聽原句', () => speak(quote.plainJp)),
-        button('📖 #' + quote.id + ' 深入學習', () => { closeWords(); openLesson(quote); }));
+        button('📖 #' + quote.no + ' 深入學習', () => { closeWords(); openLesson(quote); }));
       box.append(line);
     }
     return box;
