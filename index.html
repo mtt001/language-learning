@@ -279,10 +279,9 @@
       .tool-search {flex:1 1 230px}
       .player-select {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 10px;border-radius:12px;background:#233248;color:white;font-size:14px;font-weight:600;white-space:nowrap}
       .player-select select {min-height:34px;padding:0 4px;border-radius:8px;background:#0f172a;color:white}
-      #library {padding-top:6px}
+      #library {padding-top:6px;padding-bottom:1px}
       #library #shelf {margin:8px 0}
-      #library #courseBar {padding-bottom:2px}
-      #library #resumeStudy {padding:5px 14px}
+      .player #resumeStudy {padding:0 12px;white-space:nowrap}
       main#postersRoot {gap:14px}
       .poster-sheet {background:#edf6fc;border:1px solid #b9d3e5;padding:14px;box-shadow:0 5px 20px #12365318}
       .poster-sheet>div:first-child {text-align:left;margin:0 0 12px;padding:0;border:0}
@@ -299,9 +298,37 @@
       .quote-card .zh-line {display:inline-block;background:#fff0f4;color:#791136;padding:3px 9px;border-radius:7px}
       .quote-card .text-slate-400 {color:#47657c}
       .quote-card button {background:#eaf4fb;border-color:#ccdfed;width:38px;height:38px;font-size:16px}
+      /* 緊湊卡片：日文整行，中文與出處同排，按鈕橫排在右下 */
+      main article.quote-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;padding:6px 9px 6px;align-items:center}
+      .quote-card .quote-badge {grid-row:1/3;align-self:start;margin-top:7px}
+      .quote-card .quote-body {display:contents}
+      .quote-card .jp-line {grid-column:2/4;line-height:2.2}
+      .quote-card .quote-meta {display:flex;flex-wrap:wrap;align-items:center;gap:1px 8px}
+      .quote-card .quote-meta>div {margin-top:0}
+      .quote-card .quote-actions {grid-column:3}
+      .quote-card button {height:34px}
+      main .poster-sheet {padding:8px 12px}
+      main .poster-sheet .sheet-banner-pill {line-height:1.35}
+      main .poster-sheet>div:nth-child(2),main .poster-sheet>div:nth-child(2)>div {gap:7px}
+      main .poster-sheet>div:first-child {display:flex;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+      .poster-sheet>div:first-child p {margin:2px 8px}
+      main .poster-sheet>div:last-child {margin-top:10px;padding-top:8px}
+      #library .library-title h1 {font-size:22px}
+      @media(min-width:741px) {
+        #library .tile {min-height:104px;aspect-ratio:auto;height:116px}
+        #library .tile img {object-position:left 12%}
+        #library .tile>div {padding:6px 6% 6px 0}
+        #library .tile h2 {font-size:27px;line-height:1.2}
+        #library .tile span {margin-top:3px}
+      }
       @media(max-width:640px) {
         .player {gap:3px}
         .player-select {order:4;flex:1;min-height:40px;justify-content:center}
+        .player-select span {display:none}
+        .quote-card button {width:34px}
+        .quote-card .quote-actions {gap:3px}
+        .player-select {padding:0 4px}
+        .player #resumeStudy {order:4;flex:2;min-height:40px;padding:0 6px;font-size:13px}
         #refresh {order:3}
         body>header.sticky {padding:4px}
         #continuous,#stopSpeech,#nextQuoteButton {padding:0 5px;font-size:13px}
@@ -313,7 +340,6 @@
         .cover strong {font-size:3.75cqw;padding:.25em .5em;letter-spacing:0}
         .cover p {font-size:2.9cqw;letter-spacing:.15em}
         .study-tools,.poster-sheet {padding:9px}
-        .quote-card {padding:9px;gap:8px}
       }
     }
   </style>
@@ -334,7 +360,7 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261224-181515</span></div>
+        <div>Build ID：<span id="buildId">DXJA-20261224-181747</span></div>
         <div>建置時間：2026-12-22 20:30:37（台北）</div>
       </div>
     </section>
@@ -357,6 +383,7 @@
           <option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="5">5 次</option><option value="8">8 次</option><option value="10">10 次</option>
         </select>
       </label>
+      <button id="resumeStudy" type="button"></button>
       <output id="progress"></output>
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
     </div>
@@ -364,7 +391,7 @@
   <section id="library" class="no-print" aria-label="劇集書架">
     <div class="library-title"><h1>日劇日語學習室</h1><span>選擇劇集 · 點 <b>📖</b> 深入學習</span></div>
     <div id="shelf"><p id="loadNotice" role="status">正在載入教材… 若畫面停在這裡，請<a style="text-decoration:underline" href="./?refresh=restore">重新載入</a>。</p></div>
-    <div id="courseBar"><h2 id="courseTitle"></h2><button id="resumeStudy"></button></div>
+    <h2 id="courseTitle" class="sr-only"></h2>
     <div id="saveWarning" hidden role="alert">此瀏覽器無法儲存進度，本次紀錄只會保留到關閉網頁。</div>
   </section>
   <dialog id="lesson" class="no-print" aria-labelledby="lessonName">
@@ -473,7 +500,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261224-181515 · 建置時間 2026-12-24 18:15:15（台北）
+    Build ID DXJA-20261224-181747 · 建置時間 2026-12-24 18:17:47（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1040,7 +1067,7 @@
       badge.textContent = item.id;
 
       const body = document.createElement('div');
-      body.className = 'min-w-0 flex-1';
+      body.className = 'quote-body min-w-0 flex-1';
 
       const jpDiv = document.createElement('div');
       jpDiv.className = 'jp-line';
@@ -1054,13 +1081,14 @@
       tagDiv.className = 'text-[11px] sm:text-xs text-slate-400 mt-1 tracking-wide';
       tagDiv.textContent = item.tag;
 
-      body.appendChild(jpDiv);
-      body.appendChild(zhDiv);
-      body.appendChild(tagDiv);
+      const meta = document.createElement('div');
+      meta.className = 'quote-meta';
+      meta.append(zhDiv, tagDiv);
+      body.append(jpDiv, meta);
 
       // 右側低調互動按鈕（列印時隱藏）
       const actions = document.createElement('div');
-      actions.className = 'no-print shrink-0 flex flex-col gap-1.5 mt-0.5';
+      actions.className = 'quote-actions no-print shrink-0 flex gap-1.5';
 
       const speakBtn = document.createElement('button');
       speakBtn.type = 'button';
