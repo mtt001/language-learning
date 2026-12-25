@@ -63,3 +63,8 @@
  .words-bar #closeWords{order:-1;margin-left:0}
 }
 @media print{#words{display:none!important}}
+.word-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+.word-level{font-size:10px;line-height:1;color:#47657c;white-space:nowrap}
+.word-section{grid-column:1/-1;font-size:13px;color:#47657c;padding:3px 2px}
+.word-note{font-size:11px;color:#47657c;padding:2px 10px}
+#wordDx[aria-pressed=true]{background:#087466}
