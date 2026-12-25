@@ -371,8 +371,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-111534</span></div>
-        <div>建置時間 2026-12-25 11:15:34（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-111754</span></div>
+        <div>建置時間 2026-12-25 11:17:54（台北）</div>
       </div>
     </section>
   </dialog>
@@ -525,7 +525,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-111534 · 建置時間 2026-12-25 11:15:34（台北）
+    Build ID DXJA-20261225-111754 · 建置時間 2026-12-25 11:17:54（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1198,6 +1198,11 @@
 
     // 語音會唸錯的漢字，朗讀時改用假名（畫面文字不變）；註解是原本的誤讀。
     const spokenKana = [
+      [/方(?=は?いらっしゃ)/g, 'かた'],
+      [/予約がなくても入れます/g, '予約がなくてもはいれます'],
+      [/今日中/g, 'きょうじゅう'],
+      [/別状/g, 'べつじょう'],
+      [/何すん/g, 'なにすん'],
       [/３日後/g, 'みっかご'],
       [/１回/g, 'いっかい'],
       [/１人なんて/g, 'ひとりなんて'],
