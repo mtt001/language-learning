@@ -236,7 +236,7 @@
       grid.append(b);
     }
     if (!shown.length) grid.append(node('p', 'word-empty', '沒有符合的單字'));
-    if (commonScope()) grid.append(node('p', 'word-note', '常用單字取自 Language Reactor 常用字排行（前 314 名）與收藏字幕；N 級參考 open-anki-jlpt-decks（源自 tanos.co.uk），表外詞由編輯估計，JLPT 沒有公布官方單字表。'));
+    if (commonScope()) grid.append(node('p', 'word-note', '常用單字取自 Language Reactor 常用字排行（前 314 名）、收藏字幕與 Doctor-X 字幕選字（300 個）；N 級參考 open-anki-jlpt-decks（源自 tanos.co.uk），表外詞由編輯估計，JLPT 沒有公布官方單字表。'));
     if (active && !shown.includes(active)) closeDetail();
     paintRemember();
     const known = all.filter(w => stateOf(w) === 'known').length;

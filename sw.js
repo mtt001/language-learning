@@ -1,4 +1,4 @@
-const CACHE = 'doctor-x-japanese-v16';
+const CACHE = 'doctor-x-japanese-v17';
 const CORE = ['./doctor-200.js', './doctor-s4-preview.js?v=1', './narration.js?v=13', './narration.css?v=13', './courses.js', './doctor-more.js', './common-words.js', './word-levels.js', './words.js', './words.css', './study.css', './cafe.jpg', './doctor-x.jpg', './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -6,7 +6,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  await Promise.all(['doctor-x-japanese-v6', 'doctor-x-japanese-v7', 'doctor-x-japanese-v8', 'doctor-x-japanese-v9', 'doctor-x-japanese-v10', 'doctor-x-japanese-v11', 'doctor-x-japanese-v12', 'doctor-x-japanese-v13', 'doctor-x-japanese-v14', 'doctor-x-japanese-v15'].map(name => caches.delete(name)));
+  await Promise.all(['doctor-x-japanese-v6', 'doctor-x-japanese-v7', 'doctor-x-japanese-v8', 'doctor-x-japanese-v9', 'doctor-x-japanese-v10', 'doctor-x-japanese-v11', 'doctor-x-japanese-v12', 'doctor-x-japanese-v13', 'doctor-x-japanese-v14', 'doctor-x-japanese-v15', 'doctor-x-japanese-v16'].map(name => caches.delete(name)));
   await self.clients.claim();
 })()));
 self.addEventListener('fetch', event => {

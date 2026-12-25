@@ -10,7 +10,7 @@ iPhone / iPad 可加入主畫面的日語學習網頁 App，收錄 Doctor-X 623 
 
 ## 單字表與複習
 
-各課程的單字表可依範圍、JLPT 級數及熟悉程度篩選。「常用單字」收錄 Language Reactor 排行前 314 字與收藏字幕詞，每個詞標示 Doctor-X 首次出現的位置，並可篩選有 Doctor-X 例句的詞。級數參考 GitHub 的 [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) 公開學習表，其資料源自 tanos.co.uk；表外詞由編輯估計。JLPT 沒有公布官方單字表。
+各課程的單字表可依範圍、JLPT 級數及熟悉程度篩選。「常用單字」收錄 Language Reactor 排行前 314 字、收藏字幕詞，以及從 Doctor-X 字幕選出的 300 個 N3–N1 單字，每個詞標示 Doctor-X 首次出現的位置，並可篩選有 Doctor-X 例句的詞。級數參考 GitHub 的 [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) 公開學習表，其資料源自 tanos.co.uk；表外詞由編輯估計。JLPT 沒有公布官方單字表。
 
 Doctor-X 首次出現的位置以每集一份日文 Netflix CC 字幕比對，跳過特別篇；詞形與同音詞的判斷可能有誤差。台詞連結使用頁面內部識別碼。常用單字的複習紀錄獨立儲存，既有課程紀錄保留。
 
