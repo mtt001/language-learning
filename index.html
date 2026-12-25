@@ -307,7 +307,15 @@
       .quote-card button {height:34px}
       main .poster-sheet {padding:8px 12px}
       main .poster-sheet .sheet-banner-pill {line-height:1.35}
-      main .poster-sheet>div:nth-child(2),main .poster-sheet>div:nth-child(2)>div {gap:7px}
+      main .poster-sheet>.grid {gap:7px}
+      /* 兩欄共用 iPad 的欄寬及文字比例，避免 Safari 依各欄內容自動放大。 */
+      #postersRoot {max-width:1320px;margin-inline:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+      .poster-sheet>.quote-columns {display:grid;grid-template-columns:minmax(0,1fr)}
+      .poster-sheet>.quote-columns>div {display:flex;flex-direction:column;gap:7px;min-width:0}
+      .quote-columns .quote-card {box-sizing:border-box;min-width:0;width:100%}
+      @media(min-width:1024px) {
+        .poster-sheet>.quote-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+      }
       main .poster-sheet>div:first-child {display:flex;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
       .poster-sheet>div:first-child p {margin:2px 8px}
       main .poster-sheet>div:last-child {margin-top:10px;padding-top:8px}
@@ -362,8 +370,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-084817</span></div>
-        <div>建置時間 2026-12-25 08:48:17（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-085714</span></div>
+        <div>建置時間 2026-12-25 08:57:14（台北）</div>
       </div>
     </section>
   </dialog>
@@ -500,7 +508,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-084817 · 建置時間 2026-12-25 08:48:17（台北）
+    Build ID DXJA-20261225-085714 · 建置時間 2026-12-25 08:57:14（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1350,7 +1358,7 @@
 
     // 依卡片實際高度重新分配左右欄，避免長句集中在一欄而留白。先全部量完再移動，只觸發一次排版。
     function balanceColumns() {
-      const plans = [...postersRoot.querySelectorAll('.grid')].filter(grid => grid.children.length === 2).map(({children: [left, right]}) => {
+      const plans = [...postersRoot.querySelectorAll('.quote-columns')].filter(grid => grid.children.length === 2).map(({children: [left, right]}) => {
         const cards = [...left.children, ...right.children];
         const heights = cards.map(card => card.offsetHeight + 7);
         const half = heights.reduce((sum, height) => sum + height, 0) / 2;
@@ -1405,6 +1413,7 @@
 
       const jpDiv = document.createElement('div');
       jpDiv.className = 'jp-line';
+      jpDiv.lang = 'ja';
       jpDiv.innerHTML = item.rubyHtml;
 
       const zhDiv = document.createElement('div');
@@ -1529,7 +1538,7 @@
         const grid = document.createElement('div');
         grid.className = isSingleCol
           ? 'grid grid-cols-1 gap-3'
-          : 'grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4';
+          : 'grid quote-columns grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4';
 
         if (isSingleCol) {
           partQuotes.forEach(item => grid.appendChild(createQuoteCard(item)));
