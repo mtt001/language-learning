@@ -34,3 +34,15 @@
  .nar-controls>*{flex:auto}
  .nar-controls label{justify-content:center}
 }
+#narList li{grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
+.nar-tools{display:flex;flex-direction:column;gap:5px;align-self:center}
+#narList .nar-tools button{padding:0 10px;white-space:nowrap;font-size:14px;min-height:44px;font-weight:700}
+.nar-say{color:#184e75;background:#e8f2fa}
+.nar-book{color:#075e57;background:#d8f4ee}
+.nar-say[aria-pressed=true]{color:white;background:#087364}
+#narList .nar-tools button:active{transform:translateY(1px)}
+@media(max-width:620px){
+ #narList li{grid-template-columns:auto minmax(0,1fr)}
+ .nar-tools{grid-column:2;flex-direction:row;flex-wrap:wrap}
+ #narList .nar-tools button{flex:auto;padding:0 6px}
+}
