@@ -10,7 +10,7 @@
   let commonList = null, dxOnly = false;
   // 這一回答錯過的字，同回再答對也不升級，下一回會再出現。
   const repeated = new Set();
-  let shown = [], active = null, queue = [], total = 0, flipped = false;
+  let shown = [], active = null, last = null, queue = [], total = 0, flipped = false;
 
   // 「見出し語（よみ）・詞性・意思」；分號後若是同樣格式就是另一個單字，否則是同一個字的其他意思。
   function parseWords(text) {
@@ -100,12 +100,14 @@
     const i = order.indexOf(w);
     return [...order.slice(i + 1), ...order.slice(0, i + 1)].find(x => shown.includes(x)) || shown[0];
   }
+  // 按「記得」後那個字可能已離開篩選清單，仍從它的下一個字接著播。
+  const following = () => last && inScope().includes(last) ? nextWord(last) : shown[0];
   function wordItem(w) {
     return {id:'word', word:w, plainJp:w.reading || w.word, next:() => {
-      const following = nextWord(w);
-      if (!following) return null;
-      focusWord(following);
-      return wordItem(following);
+      const next = nextWord(w);
+      if (!next) return null;
+      focusWord(next);
+      return wordItem(next);
     }};
   }
   function focusWord(w) {
@@ -169,7 +171,7 @@
   }
 
   function showDetail(w) {
-    active = w;
+    active = last = w;
     grid.querySelectorAll('[aria-pressed=true]').forEach(b => b.setAttribute('aria-pressed', 'false'));
     cards.get(w)?.setAttribute('aria-pressed', 'true');
     const head = node('div', 'word-detail-head');
@@ -182,7 +184,7 @@
     head.lastChild.setAttribute('aria-label', '關閉單字說明');
     detail.replaceChildren(head);
     if (commonScope() && w.rank > 0) detail.append(node('p', 'word-kind', '常用排名 第 ' + w.rank));
-    if (commonScope() && w.dx) detail.append(node('p', 'word-kind', 'Doctor-X 首次出現 ' + w.dx.ep + ' ' + w.dx.t + ' · 共 ' + w.dx.n + ' 次'));
+    if (commonScope() && w.dx) detail.append(node('p', 'word-kind', 'Doctor-X 首次出現 ' + w.dx.ep + ' ' + w.dx.t));
     detail.append(sourceLine(w));
     detail.hidden = false;
     detail.scrollTop = 0;
@@ -213,7 +215,7 @@
     const query = search.value.trim().toLowerCase();
     const all = inScope();
     dx.hidden = !commonScope();
-    shown = all.filter(w => (!commonScope() || !dxOnly || w.dx) &&
+    shown = all.filter(w => (!commonScope() || !dxOnly || w.quotes.length) &&
       (level.value === 'all' || w.level === (level.value === 'none' ? '' : level.value)) &&
       (status.value === 'all' || (status.value === 'due' ? isDue(w) : stateOf(w) === status.value)) &&
       (!query || (w.word + w.reading + w.meaning + w.kind + levelName(w)).toLowerCase().includes(query)));
@@ -234,6 +236,7 @@
       grid.append(b);
     }
     if (!shown.length) grid.append(node('p', 'word-empty', '沒有符合的單字'));
+    if (commonScope()) grid.append(node('p', 'word-note', '常用單字取自 Language Reactor 常用字排行（前 314 名）與收藏字幕；N 級參考 open-anki-jlpt-decks（源自 tanos.co.uk），表外詞由編輯估計，JLPT 沒有公布官方單字表。'));
     if (active && !shown.includes(active)) closeDetail();
     paintRemember();
     const known = all.filter(w => stateOf(w) === 'known').length;
@@ -312,6 +315,7 @@
     search.value = '';
     status.value = 'all';
     closeDetail();
+    last = null;
     endReview();
     if (!dialog.open) dialog.showModal();
     grid.scrollTop = 0;
@@ -336,10 +340,10 @@
   el('wordsPlay').onclick = () => {
     if (loop) { loop = false; updatePlayer(); return; } // 唸完這個字就停
     if (current?.word && utterance) { loop = true; updatePlayer(); return; }
-    playFrom(shown.includes(active) ? active : shown[0], true);
+    playFrom(shown.includes(active) ? active : following(), true);
   };
   el('wordsStop').onclick = stopSpeech;
-  el('wordsNext').onclick = () => playFrom(active ? nextWord(active) : shown[0], loop);
+  el('wordsNext').onclick = () => playFrom(following(), loop);
   onPlayerChange = paintPlayer;
 
   el('wordsButton').onclick = openWords;

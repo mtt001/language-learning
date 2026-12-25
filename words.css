@@ -57,7 +57,7 @@
 @media(max-width:640px){
  #words{width:100vw;height:100dvh;border-radius:0}
  #wordGrid{grid-template-columns:1fr 1fr;padding:7px}
- .words-bar h2{flex:1}
+ .words-bar h2{flex:1 1 70%}
  .word-player label{padding:0 4px}
  .word-player label span{display:none}
  .words-bar #closeWords{order:-1;margin-left:0}
@@ -66,5 +66,5 @@
 .word-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
 .word-level{font-size:10px;line-height:1;color:#47657c;white-space:nowrap}
 .word-section{grid-column:1/-1;font-size:13px;color:#47657c;padding:3px 2px}
-.word-note{font-size:11px;color:#47657c;padding:2px 10px}
+.word-note{grid-column:1/-1;font-size:11px;color:#47657c;padding:2px 10px}
 #wordDx[aria-pressed=true]{background:#087466}
