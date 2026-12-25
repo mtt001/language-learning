@@ -354,6 +354,7 @@
   </style>
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="words.css">
+<link rel="stylesheet" href="narration.css">
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
 
@@ -363,15 +364,15 @@
         <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">日劇日語學習室</h2></div>
         <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
       </div>
-      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 第 1 篇是劇中台詞，小字是首次出現的位置與日語級數（S1E1 00:53:50＝第 1 季第 1 集 53 分 50 秒；「？」＝未能確認），依 S1–S7 共 69 集的日文字幕（Jimaku、AJATT Subtitles／kitsunekko-mirror 所列 CC、SDH 字幕，2026-12-25 核對）逐集比對；沒有時間的句子依節目資料與劇評整理。中文、假名與級數為編輯整理，非字幕原文。其餘各篇是「延伸學習內容」，不是劇中台詞，或查不到出處。按「單字表」可點選每個單字聽發音、看原句，並依記憶程度複習。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 第 1 篇是劇中台詞。點「經典旁白」可聽 S4E7 片頭或片尾，整段讀完才重複。小字是字幕位置與日語級數（S1E1 00:53:50＝第 1 季第 1 集 53 分 50 秒；「？」＝未能確認），依 S1–S7 共 69 集的日文字幕（Jimaku、AJATT Subtitles／kitsunekko-mirror 所列 CC、SDH 字幕，2026-12-25 核對）逐集比對；沒有時間的句子依節目資料與劇評整理。中文、假名與級數為編輯整理，非字幕原文。其餘各篇是「延伸學習內容」，不是劇中台詞，或查不到出處。按「單字表」可點選每個單字聽發音、看原句，並依記憶程度複習。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
       <div class="mt-4 flex gap-2">
         <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
         <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-085714</span></div>
-        <div>建置時間 2026-12-25 08:57:14（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-111534</span></div>
+        <div>建置時間 2026-12-25 11:15:34（台北）</div>
       </div>
     </section>
   </dialog>
@@ -400,11 +401,27 @@
     </div>
   </header>
   <section id="library" class="no-print" aria-label="劇集書架">
-    <div class="library-title"><h1>日劇日語學習室</h1><span>選擇劇集 · 點 <b>📖</b> 深入學習</span></div>
+    <div class="library-title"><h1>日劇日語學習室</h1><button id="narOpen" hidden aria-haspopup="dialog">▶ 經典旁白</button></div>
     <div id="shelf"><p id="loadNotice" role="status">正在載入教材… 若畫面停在這裡，請<a style="text-decoration:underline" href="./?refresh=restore">重新載入</a>。</p></div>
     <h2 id="courseTitle" class="sr-only"></h2>
     <div id="saveWarning" hidden role="alert">此瀏覽器無法儲存進度，本次紀錄只會保留到關閉網頁。</div>
   </section>
+  <dialog id="narration" aria-labelledby="narTitle" class="no-print">
+    <header><div><small>Doctor-X　／　S4 E7</small><h2 id="narTitle">經典旁白</h2></div>
+      <button id="narClose" aria-label="關閉旁白">✕</button></header>
+    <nav aria-label="選擇旁白">
+      <button data-track="opening">片頭長版 · 06:03</button>
+      <button data-track="ending">片尾短版 · 43:43</button>
+    </nav>
+    <ol id="narList" aria-label="日文旁白與中文翻譯"></ol>
+    <div class="nar-controls">
+      <label>語速<select id="narSpeed"></select></label>
+      <label>整段重複<select id="narCount"></select></label>
+      <button id="narStart">▶ 整段朗讀</button>
+      <button id="narStop" disabled>■ 停止</button>
+      <output id="narStatus" aria-live="polite"></output>
+    </div>
+  </dialog>
   <dialog id="lesson" class="no-print" aria-labelledby="lessonName">
     <div class="lesson-head"><h2 id="lessonName">深入學習</h2><button aria-label="關閉深入學習" id="dismiss">×</button></div>
     <section id="lessonBody"></section>
@@ -508,7 +525,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-085714 · 建置時間 2026-12-25 08:57:14（台北）
+    Build ID DXJA-20261225-111534 · 建置時間 2026-12-25 11:15:34（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -518,13 +535,14 @@
 
   <script src="courses.js"></script>
   <script src="doctor-more.js"></script>
+  <script src="doctor-200.js"></script>
   <script>
     // =========================================================================
     // 篇章設定：第 1 篇是劇中台詞，其餘是延伸學習內容（201–400 的資料在 doctor-more.js）
     // =========================================================================
     const doctorParts = [
       {part:1, themeClass:"theme-part-1", short:"劇中台詞", title:"【第 1 篇】劇中台詞・招牌句與常用優先",
-        subtitle:"小字是首次出現的位置與日語級數，例如 S1E1 53:50 · N4；「？」表示未能確認", footerRight:"劇中台詞"},
+        subtitle:"小字是字幕位置與日語級數，例如 S1E1 53:50 · N4；「？」表示未能確認", footerRight:"劇中台詞"},
       ...[
         ["大門風格短句", "以大門未知子的口吻練習：表達立場、拒絕與日常"],
         ["手術室與急診", "手術室用語、醫療術語與急救指令"],
@@ -1025,7 +1043,7 @@
     // 不會誤轉 （スキップ） 或 （ベンケーシーの鳴き声） 等全形說明括號
     // =========================================================================
     function convertToRuby(rawText) {
-      return rawText.replace(/([一-龯々ヶ]+)\(([ぁ-んァ-ヶー]+)\)/g, '<ruby>$1<rt>$2</rt></ruby>');
+      return rawText.replace(/([０-９]*[一-龯々ヶ]+)\(([ぁ-んァ-ヶー]+)\)/g, '<ruby>$1<rt>$2</rt></ruby>');
     }
 
     // 過濾掉假名標註，只保留正確日文原文（供語音朗讀與複製使用）
@@ -1180,6 +1198,14 @@
 
     // 語音會唸錯的漢字，朗讀時改用假名（畫面文字不變）；註解是原本的誤讀。
     const spokenKana = [
+      [/３日後/g, 'みっかご'],
+      [/１回/g, 'いっかい'],
+      [/１人なんて/g, 'ひとりなんて'],
+      [/何件/g, 'なんけん'],
+      [/脾臓/g, 'ひぞう'],
+      [/術前検査/g, 'じゅつぜんけんさ'],
+      [/風の吹き回し/g, 'かぜのふきまわし'],
+      [/私語/g, 'しご'],
       [/今朝/g, 'けさ'],                 // いまあさ；要排在「朝から」之前
       [/行(?=っ)/g, 'い'],              // おこなって
       [/誰(?=[？?。！!]|$)/g, 'だれ'],   // すい（只有句尾會錯）
@@ -1256,10 +1282,13 @@
         u.lang = 'ja-JP';
         const voice = selectedVoice();
         if (voice) u.voice = voice;
-        u.rate = playbackRate(clipped ? Math.min(0.7, Number(speechRate.value)) : Number(speechRate.value));
+        const rate = item.rate ?? Number(speechRate.value);
+        u.rate = playbackRate(clipped ? Math.min(0.7, rate) : rate);
         u.onend = () => {
           if (utterance !== u) return;
           utterance = null;
+          // 旁白由段落播放器排下一句，不能套用一般台詞的逐句重複。
+          if (item.ended) { item.ended(); return; }
           if (!skip && pass < Number(repeats.value)) play(current, pass + 1);
           else if (skip || loop) play(nextVisible());
           else updatePlayer();
@@ -1267,7 +1296,7 @@
         u.onerror = () => {
           if (utterance !== u) return;
           stopSpeech();
-          showToast('請確認裝置已啟用日文語音');
+          if (item.failed) item.failed(); else showToast('請確認裝置已啟用日文語音');
         };
         window.speechSynthesis.speak(u);
         updatePlayer();
@@ -1284,7 +1313,7 @@
         }
       } catch {
         stopSpeech();
-        showToast('此裝置無法啟動日文朗讀');
+        if (item.failed) item.failed(); else showToast('此裝置無法啟動日文朗讀');
       }
     }
 
@@ -1313,7 +1342,7 @@
         if (!match || match[1] <= document.getElementById('buildId').textContent.trim()) return;
         newerBuild = true;
         refreshButton.textContent = '↻ 更新';
-        if (lessonDialog.open || el('words').open || utterance || document.hidden || searchInput.value || infoDialog.open) {
+        if (el('narration').open || lessonDialog.open || el('words').open || utterance || document.hidden || searchInput.value || infoDialog.open) {
           showToast('有新版，點右上角 ↻ 更新');
         } else refreshButton.click();
       } catch {
@@ -1660,6 +1689,7 @@
     const el = id => document.getElementById(id);
     const lessonDialog = el('lesson');
     // 離線時舊快取可能還沒有 doctor-more.js；少了它仍要能使用前 200 句。
+    const additions = typeof doctor200 === 'undefined' ? [] : doctor200;
     const moreQuotes = typeof doctorMore === 'undefined' ? [] : doctorMore;
     // 劇中台詞排在最前面，其餘往後順移一篇；id 是進度紀錄用的識別碼，永遠不改；畫面顯示的是 numberQuotes 給的連號 no。
     function arrangeDoctor(quotes) {
@@ -1669,6 +1699,13 @@
         if (source) [quote.source, quote.sourceNote] = [source[0] || '集數待查', source[1]];
       }
       const drama = DRAMA_ORDER.map(id => quotes.find(quote => quote.id === id));
+      // d132–d200 是固定識別碼，不覆蓋既有延伸課程的 132–200。
+      for (const [no,jp,zh,tag,lesson,source,cue] of additions) {
+        const q = toQuote([1, 'd'+no, jp, zh, tag, lesson]);
+        q.source = source;
+        q.sourceNote = '日文 CC 字幕第 '+cue+' 段。時間為該段字幕的起點，播放版本可能有秒差。';
+        drama.push(q);
+      }
       return [...drama, ...quotes.filter(quote => !quote.source)];
     }
     function numberQuotes(course) {
@@ -1741,6 +1778,7 @@
       stopSpeech();
       current=null;
       try { localStorage.setItem('last-drama',c.key); } catch { el('saveWarning').hidden=false; }
+      el('narOpen').hidden=c.key!=='dx'||!el('narOpen').onclick;
       course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
       searchInput.value=''; activeTab='all';
       partSelect.replaceChildren(new Option('全部 '+QUOTES.length+' 句','all'),
@@ -1811,7 +1849,7 @@
       body.scrollTop=0;
     }
     el('dismiss').onclick=()=>lessonDialog.close();
-    lessonDialog.onclose=()=>{stopSpeech();current=selected};
+    lessonDialog.onclose=()=>{if(!lessonDialog.open && !el('narration').open){stopSpeech();current=selected}};
     lessonDialog.onclick=e=>{if(e.target===lessonDialog) lessonDialog.close()};
     let initialDrama = new URL(location.href).searchParams.get('drama');
     if (!initialDrama) {
@@ -1819,10 +1857,11 @@
     }
     choose(courses.find(c=>c.key===initialDrama)||courses[0]);
 
-    if (moreQuotes.length) el('loadNotice').remove();
-    else el('loadNotice').textContent='第 6–9 篇尚未載入，請連網後重新整理。';
+    if (moreQuotes.length && additions.length===69) el('loadNotice').remove();
+    else el('loadNotice').textContent='教材未完整載入，請連網後點右上角 ↻ 更新。';
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
   <script src="words.js"></script>
+  <script src="narration.js"></script>
 </body>
 </html>

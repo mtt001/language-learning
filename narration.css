@@ -1,0 +1,36 @@
+#narOpen{color:#a1f5e4;background:#123e4a;border:1px solid #418380;font-weight:700;font-size:14px;border-radius:12px;padding:0 13px;min-height:44px}
+#narOpen[hidden]{display:none}
+#narration{margin:auto;width:min(94vw,790px);height:min(88vh,820px);height:min(90dvh,820px);border:0;border-radius:20px;padding:0;color:#123452;background:#eef6fb;box-shadow:0 18px 60px #0006}
+#narration[open]{display:flex;flex-direction:column}
+#narration::backdrop{background:#021428ba}
+#narration header{padding:12px 18px;background:#09243f;color:white;display:flex;align-items:center;justify-content:space-between}
+#narration h2{font-size:20px;font-weight:800}
+#narration small{color:#a8e5e1;font-size:13px}
+#narration button,#narration select{border-radius:10px;padding:0 11px;font-size:15px;font-weight:600;min-height:44px}
+#narClose{background:#ffffff1f;width:44px}
+#narration nav,.nar-controls{display:flex;align-items:center;gap:8px;padding:10px 16px;background:white;flex-wrap:wrap}
+#narration nav button{flex:1;color:#24536b;background:#e8f2f8}
+#narration nav button[aria-pressed=true]{background:#134f68;color:white}
+#narList{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain;padding:6px 12px;scroll-padding:6px}
+#narList li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;background:white;border-left:4px solid transparent;border-radius:12px;padding:10px 14px;margin-bottom:6px}
+#narList li[aria-current]{border-color:#088473;background:#d9faf0}
+#narList time{font-size:13px;color:#526979;font-variant-numeric:tabular-nums;line-height:2.7}
+#narList .jp-line{color:#0b2541;font-size:calc(var(--quote-font-size) * 1.1);line-height:2.2}
+#narList rt{color:#245c79}
+#narList p{color:#783450;font-size:var(--zh-font-size);line-height:1.6}
+.nar-controls label{font-size:14px;display:flex;gap:5px;align-items:center}
+#narration select{background:#edf4f9}
+#narStart{background:#087364;color:white}
+#narStop{background:#a11942;color:white}
+#narration button:disabled{opacity:.46}
+#narStatus{font-size:14px;color:#0c5860;font-weight:600;margin-left:auto}
+@media(max-width:620px){
+ #narration nav,.nar-controls{padding:7px 9px;gap:6px}
+ #narration nav button,#narration select,.nar-controls button{padding:0 6px;font-size:14px}
+ #narList{padding:5px}
+ #narList li{padding:7px;gap:6px}
+ #narList time{font-size:11px}
+ #narStatus{margin:auto;width:100%;text-align:center}
+ .nar-controls>*{flex:auto}
+ .nar-controls label{justify-content:center}
+}
