@@ -95,8 +95,10 @@
 
   // 連續播放：依目前篩選的順序，每個字唸完設定的次數再換下一個。
   function nextWord(w) {
-    const i = shown.indexOf(w);
-    return shown[(i + 1) % shown.length];
+    const order = inScope().slice();
+    if (commonScope()) order.sort(commonOrder);
+    const i = order.indexOf(w);
+    return [...order.slice(i + 1), ...order.slice(0, i + 1)].find(x => shown.includes(x)) || shown[0];
   }
   function wordItem(w) {
     return {id:'word', word:w, plainJp:w.reading || w.word, next:() => {
@@ -204,6 +206,9 @@
     if (part === 'common') return commonWords();
     return wordsOf(course).filter(w => part === 'all' || w.quotes.some(q => String(q.part) === part));
   }
+  const levels = ['N5', 'N4', 'N3', 'N2', 'N1', ''];
+  const commonOrder = (a, b) => levels.indexOf(a.level) - levels.indexOf(b.level) ||
+    (a.rank || Infinity) - (b.rank || Infinity) || 0;
   function refresh() {
     const query = search.value.trim().toLowerCase();
     const all = inScope();
@@ -212,9 +217,7 @@
       (level.value === 'all' || w.level === (level.value === 'none' ? '' : level.value)) &&
       (status.value === 'all' || (status.value === 'due' ? isDue(w) : stateOf(w) === status.value)) &&
       (!query || (w.word + w.reading + w.meaning + w.kind + levelName(w)).toLowerCase().includes(query)));
-    const levels = ['N5', 'N4', 'N3', 'N2', 'N1', ''];
-    if (commonScope()) shown.sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level) ||
-      (a.rank || Infinity) - (b.rank || Infinity) || 0);
+    if (commonScope()) shown.sort(commonOrder);
     cards.clear();
     grid.replaceChildren();
     for (const w of shown) {
