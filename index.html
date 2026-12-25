@@ -371,8 +371,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261225-134545</span></div>
-        <div>建置時間 2026-12-25 13:45:45（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261225-135226</span></div>
+        <div>建置時間 2026-12-25 13:52:26（台北）</div>
       </div>
     </section>
   </dialog>
@@ -501,7 +501,7 @@
       <!-- 搜尋框與符合句數 -->
       <div class="tool-search flex items-center gap-1.5">
         <div class="relative flex-1">
-          <input id="searchInput" type="text" placeholder="搜尋日文、假名、中文或情境..."
+          <input id="searchInput" type="text" placeholder="搜尋台詞、集數（S4E8）、JLPT（N3）"
             class="w-full pl-3.5 pr-9 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 transition">
           <button id="clearSearchBtn" type="button" aria-label="清空搜尋"
             class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs flex items-center justify-center cursor-pointer">
@@ -525,7 +525,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261225-134545 · 建置時間 2026-12-25 13:45:45（台北）
+    Build ID DXJA-20261225-135226 · 建置時間 2026-12-25 13:52:26（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -536,6 +536,7 @@
   <script src="courses.js"></script>
   <script src="doctor-more.js"></script>
   <script src="doctor-200.js"></script>
+  <script src="doctor-s4-preview.js?v=1"></script>
   <script>
     // =========================================================================
     // 篇章設定：第 1 篇是劇中台詞，其餘是延伸學習內容（201–400 的資料在 doctor-more.js）
@@ -835,7 +836,7 @@
       [1, "531", "院長(いんちょう)、大変(たいへん)です！", "院長，不好了！", "醫局・緊急通報", ["N4", "院長（いんちょう）・名詞・院長；大変（たいへん）・な形容詞・不得了、嚴重", "「大変です」用來通報緊急狀況，相當於「不好了、出事了」。", "先喊對方的稱呼，再說「大変です」，最後說明發生什麼事。", "先生(せんせい)、大変(たいへん)です！", "老師，不好了！"]],
       [1, "533", "おかわり！", "再來一碗！", "吃飯・要求續碗", ["N4", "おかわり・名詞／する動詞・續碗、再來一份", "直接用名詞表達要求，省略「ください」或「お願いします」。", "在家裡或熟悉的店可以這樣喊；禮貌的說法是「おかわり、お願いします」。", "ご飯(はん)のおかわり、お願(ねが)いします。", "請再給我一碗飯。"]],
       [1, "534", "あんたに言(い)われたくない。", "輪不到你來說我。", "頂嘴反駁", ["N3", "あんた・代名詞・你（隨便的說法）；言う（いう）・動詞・說", "「言われる」是「言う」的被動形，加「たくない」表示不想被某人說；動作者用「に」。", "語氣很衝，只適合關係親近的人；對長輩或客人使用會失禮。", "君(きみ)にだけは負(ま)けたくない。", "唯獨不想輸給你。"]],
-      [1, "s4e8-0035", "使(つか)ってんじゃん", "你們自己不也在用嗎？", "大門未知子・口語反駁", [
+      [1, "s4e8-0035", "使(つか)ってんじゃん", "你們自己不也在用嗎？", "開場預習・大門未知子・口語反駁", [
         "N3",
         "使う（つかう）・五段動詞・使用；〜じゃん・口語句尾・提醒對方注意眼前的事實，也能用來吐槽",
         "「〜ている」表示正在做某事。「〜のではないか」帶出反問。「じゃん」保留提醒對方去看、去承認的語氣。主語和使用的東西都能從上下文知道，所以未知子直接省掉。",
@@ -1401,15 +1402,22 @@
     }
 
     function getVisibleQuotes() {
-      const query = searchInput.value.trim().toLowerCase();
-      return QUOTES.filter(item => {
+      const query = searchInput.value.normalize('NFKC').trim().toLowerCase();
+      const episode = query.match(/\bs0*(\d+)\s*e0*(\d+)\b/);
+      const sourceEpisode = episode ? 'S' + Number(episode[1]) + 'E' + Number(episode[2]) : '';
+      const level = query.match(/\bn[1-5]\b/)?.[0];
+      const keyword = query.replace(episode?.[0] || '', '').replace(level || '', '').replace(/\s+/g, ' ').trim();
+      const visible = QUOTES.filter(item => {
         if (activeTab !== 'all' && String(item.part) !== activeTab) return false;
-        if (!query) return true;
-        return item.no.includes(query) || item.plainJp.toLowerCase().includes(query) ||
-          item.rawJp.toLowerCase().includes(query) || item.readings.toLowerCase().includes(query) ||
-          item.zh.toLowerCase().includes(query) || item.tag.toLowerCase().includes(query) ||
-          (item.source || '').toLowerCase().includes(query) || item.lesson?.[0].toLowerCase() === query;
+        if (sourceEpisode && item.source?.split(' ')[0] !== sourceEpisode) return false;
+        if (level && item.lesson?.[0]?.toLowerCase() !== level) return false;
+        if (!keyword) return true;
+        return [item.no, item.plainJp, item.rawJp, item.readings, item.zh, item.tag, item.source].some(
+          text => text?.normalize('NFKC').toLowerCase().includes(keyword)
+        );
       });
+      if (sourceEpisode) visible.sort((a, b) => a.source.localeCompare(b.source));
+      return visible;
     }
 
     function goToNextQuote() {
@@ -1724,6 +1732,7 @@
     const lessonDialog = el('lesson');
     // 離線時舊快取可能還沒有 doctor-more.js；少了它仍要能使用前 200 句。
     const additions = typeof doctor200 === 'undefined' ? [] : doctor200;
+    const preview = typeof doctorS4Preview === 'undefined' ? [] : doctorS4Preview;
     const moreQuotes = typeof doctorMore === 'undefined' ? [] : doctorMore;
     // 劇中台詞排在最前面，其餘往後順移一篇；id 是進度紀錄用的識別碼，永遠不改；畫面顯示的是 numberQuotes 給的連號 no。
     function arrangeDoctor(quotes) {
@@ -1743,6 +1752,12 @@
         drama.push(q);
       }
       drama.push(...DRAMA_EXTRA.map(id => quotes.find(quote => quote.id === id)));
+      for (const {episode, cue, time, jp, zh, tag, speaker, lesson} of preview) {
+        const quote = toQuote([1, 's4e' + episode + '-c' + cue, jp, zh, '開場預習・' + speaker + '・' + tag, lesson]);
+        quote.source = 'S4E' + episode + ' ' + time;
+        quote.sourceNote = 'Netflix 日文 CC 第 ' + cue + ' 段，' + speaker + '。播放版本可能有秒差。';
+        drama.push(quote);
+      }
       return [...drama, ...quotes.filter(quote => !quote.source)];
     }
     function numberQuotes(course) {
@@ -1922,7 +1937,7 @@
     }
     choose(courses.find(c=>c.key===initialDrama)||courses[0]);
 
-    if (moreQuotes.length && additions.length===69) el('loadNotice').remove();
+    if (moreQuotes.length && additions.length===69 && preview.length===23) el('loadNotice').remove();
     else el('loadNotice').textContent='教材未完整載入，請連網後點右上角 ↻ 更新。';
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   </script>
