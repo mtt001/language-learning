@@ -55,6 +55,8 @@
 .review-done{text-align:center;font-size:20px;margin:60px 0 20px}
 #wordReview .review-done+button{display:block;margin:auto}
 @media(max-width:640px){
+  .word-detail-head{position:relative;gap:4px 5px;padding-right:44px}
+  .word-detail-head .word-close{position:absolute;top:0;right:0}
  #words{width:100vw;height:100dvh;border-radius:0}
  #wordGrid{grid-template-columns:1fr 1fr;padding:7px}
  .words-bar h2{flex:1 1 70%}
@@ -68,3 +70,5 @@
 .word-section{grid-column:1/-1;font-size:13px;color:#47657c;padding:3px 2px}
 .word-note{grid-column:1/-1;font-size:11px;color:#47657c;padding:2px 10px}
 #wordDx[aria-pressed=true]{background:#087466}
+/* iPad 會自動展開取得焦點的選單，所以開啟時焦點放在標題 */
+#wordsTitle:focus{outline:none}

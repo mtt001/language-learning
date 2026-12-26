@@ -293,7 +293,7 @@
     review.hidden = true;
     dialog.classList.remove('reviewing');
     refresh();
-    if (dialog.open) (el('startReview').disabled ? scope : el('startReview')).focus();
+    if (dialog.open) (el('startReview').disabled ? el('wordsTitle') : el('startReview')).focus();
   }
 
   function setView(open) {
