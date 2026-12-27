@@ -198,8 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         panel.canChooseDirectories = parameters.allowsDirectories
         panel.canChooseFiles = true
         // 直接打開字幕資料夾；不存在時沿用系統上次的位置。
-        let subtitles = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("語言學習/資料/字幕/完整台詞")
-        if FileManager.default.fileExists(atPath: subtitles.path) { panel.directoryURL = subtitles }
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/語言日語學習/Doctor-X 字幕 (.srt)")
         panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
         if let out = env["LL_SELFTEST_PANEL"] {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { try? panel.directoryURL?.path.write(toFile: out, atomically: true, encoding: .utf8) }

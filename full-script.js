@@ -156,12 +156,25 @@
     if (line.zh.length) b.append(node('span', 'script-zh', line.zh.join(' ')));
     return b;
   }
-  function emptyState() {
+  // 選檔說明：沒有字幕時直接顯示，之後按「說明」查看。
+  function guide() {
     const box = node('div', 'script-empty');
-    box.append(
-      node('p', '', '1. 按「匯入字幕檔」，選取你自己的日文 .srt（可一次多選）。'),
-      node('p', '', '2. 想看中文，同時或之後匯入同一集的中文 .srt。'),
-      node('p', '', '檔案只保存在這台裝置的瀏覽器，不會上傳。'));
+    const place = 'iCloud 雲碟 › 文件 › 語言日語學習 › Doctor-X 字幕 (.srt)';
+    const block = (title, steps) => {
+      const ol = node('ol');
+      ol.append(...steps.map(text => node('li', '', text)));
+      box.append(node('h3', '', title), ol);
+    };
+    box.append(node('p', '', '字幕檔放在：'), node('p', 'script-place', place));
+    block('iPad / iPhone', [
+      '按上方「匯入字幕檔」，選「選擇檔案」。',
+      '點「瀏覽」或側邊欄的「iCloud 雲碟」，依序打開「文件」›「語言日語學習」›「Doctor-X 字幕 (.srt)」。',
+      '點選要看的集數，可以一次選多個，再按「打開」。檔案旁有雲朵圖示時，會先下載。']);
+    block('MacBook', [
+      '按上方「匯入字幕檔」。Mac App 會直接打開這個資料夾；用瀏覽器時，從側邊欄的「iCloud 雲碟」進入。',
+      '點選要看的集數，按住 ⌘ 可以多選，⌘A 全選，再按「打開」。']);
+    box.append(node('p', '', '檔名 S05E02 就是第 5 季第 2 集。有「中文」的檔案是中文字幕，和同一集的日文檔一起選，中文會顯示在台詞下方。'),
+      node('p', '', '每台裝置各匯入一次。內容只存在這台裝置的瀏覽器，不會上傳。'));
     return box;
   }
   function fillMenu() {
@@ -186,7 +199,7 @@
     fragment.append(...rows);
     list.replaceChildren(fragment);
     let message = '';
-    if (!item) list.append(emptyState());
+    if (!item) list.append(guide());
     else if (!item.ja) message = episode + '：尚未匯入這一集的日文字幕';
     else if (!lines.length) message = episode + '：日文字幕裡沒有可朗讀的台詞';
     else if (!item.zh) message = episode + ' · ' + lines.length + ' 句 · 尚未匯入中文字幕';
@@ -313,6 +326,11 @@
   el('scriptNext').onclick = () => playFrom((at + 1) % lines.length, loop);
   pick.onchange = () => showEpisode(pick.value);
   el('scriptImport').onclick = () => file.click();
+  el('scriptHelp').onclick = () => {
+    const shown = list.querySelector('.script-empty');
+    if (!shown) { list.prepend(guide()); list.scrollTop = 0; }
+    else if (lines.length) shown.remove();
+  };
   file.onchange = async () => {
     const files = [...file.files];
     file.value = '';

@@ -109,13 +109,19 @@ func tokens(_ text: String) -> String {
     return result + source.substring(from: end)
 }
 
+var namePattern: NSRegularExpression?
+func useGlossary(_ readings: [String: String]) {
+    glossary = readings
+    let names = readings.keys.sorted { ($0.count, $0) > ($1.count, $1) }.map { NSRegularExpression.escapedPattern(for: $0) }
+    namePattern = names.isEmpty ? nil : regex("(?<!\(han)|[０-９0-9])(?:\(names.joined(separator: "|")))")
+}
+
 // 人名等固定讀音（含字幕別處給過的兩字以上讀音）先處理，其餘交給斷詞。
 func annotate(_ text: String) -> String {
-    if glossary.isEmpty { return tokens(text) }
-    let names = glossary.keys.sorted { ($0.count, $0) > ($1.count, $1) }.map { NSRegularExpression.escapedPattern(for: $0) }
+    guard let namePattern else { return tokens(text) }
     let source = text as NSString
     var result = "", end = 0
-    for found in matches(regex("(?<!\(han)|[０-９0-9])(?:\(names.joined(separator: "|")))"), text) {
+    for found in matches(namePattern, text) {
         let name = source.substring(with: found.range)
         result += tokens(source.substring(with: NSRange(location: end, length: found.range.location - end)))
         result += "\(name)(\(glossary[name]!))"
@@ -153,18 +159,24 @@ for path in arguments.dropFirst() {
     let bom = data.starts(with: [0xEF, 0xBB, 0xBF]) && !text.hasPrefix("\u{FEFF}") ? "\u{FEFF}" : ""
     inputs.append((input, bom + text))
 }
+// 每一集用自己給過的讀音；其他集的讀音要至少兩集出現且一致才共用，避免把特殊讀法套到全部。
+var own: [[String: String]] = [], seen: [String: [String: Int]] = [:]
 for (_, text) in inputs {
+    var readings: [String: String] = [:]
     for found in matches(given, text) {
         let source = text as NSString
         let reading = found.range(at: 2).location == NSNotFound ? found.range(at: 3) : found.range(at: 2)
-        glossary[source.substring(with: found.range(at: 1))] = source.substring(with: reading)
+        readings[source.substring(with: found.range(at: 1))] = source.substring(with: reading)
     }
+    own.append(readings)
+    for (word, reading) in readings { seen[word, default: [:]][reading, default: 0] += 1 }
 }
-glossary.merge(fixed) { _, known in known }
+let shared = seen.compactMapValues { $0.count == 1 && $0.first!.value >= 2 ? $0.first!.key : nil }
 
 do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 catch { fail("無法建立資料夾：\(folder.path)") }
-for (input, text) in inputs {
+for (index, (input, text)) in inputs.enumerated() {
+    useGlossary(shared.merging(own[index]) { _, mine in mine }.merging(fixed) { _, known in known })
     annotated = 0
     missed = 0
     var cues = 0, inCue = false
