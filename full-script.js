@@ -160,20 +160,14 @@
   function guide() {
     const box = node('div', 'script-empty');
     const place = 'iCloud 雲碟 › 文件 › 語言日語學習 › Doctor-X 字幕 (.srt)';
-    const block = (title, steps) => {
-      const ol = node('ol');
-      ol.append(...steps.map(text => node('li', '', text)));
-      box.append(node('h3', '', title), ol);
-    };
-    box.append(node('p', '', '字幕檔放在：'), node('p', 'script-place', place));
-    block('iPad / iPhone', [
-      '按上方「匯入字幕檔」，選「選擇檔案」。',
-      '點「瀏覽」或側邊欄的「iCloud 雲碟」，依序打開「文件」›「語言日語學習」›「Doctor-X 字幕 (.srt)」。',
-      '點選要看的集數，可以一次選多個，再按「打開」。檔案旁有雲朵圖示時，會先下載。']);
-    block('MacBook', [
-      '按上方「匯入字幕檔」。Mac App 會直接打開這個資料夾；用瀏覽器時，從側邊欄的「iCloud 雲碟」進入。',
-      '點選要看的集數，按住 ⌘ 可以多選，⌘A 全選，再按「打開」。']);
-    box.append(node('p', '', '檔名 S05E02 就是第 5 季第 2 集。有「中文」的檔案是中文字幕，和同一集的日文檔一起選，中文會顯示在台詞下方。'),
+    const steps = node('ol');
+    steps.append(...[
+      '按上方「匯入字幕檔」。iPad / iPhone 再選「選擇檔案」。',
+      '到上面的 iCloud 資料夾。Mac App 會直接打開；iPad / iPhone 和瀏覽器第一次要自己點進去，之後通常會回到上次的資料夾。',
+      '選同一集的日文檔和「中文」檔，可以一次選很多集，再按「打開」。']
+      .map(text => node('li', '', text)));
+    box.append(node('p', '', 'MacBook、iPad、iPhone 都一樣，字幕檔放在 iCloud：'), node('p', 'script-place', place), steps,
+      node('p', '', '檔名 S05E02 就是第 5 季第 2 集。想用其他字幕，在選檔畫面換到別的資料夾，選你自己的 .srt 即可。'),
       node('p', '', '每台裝置各匯入一次。內容只存在這台裝置的瀏覽器，不會上傳。'));
     return box;
   }
@@ -325,19 +319,34 @@
   el('scriptStop').onclick = stopSpeech;
   el('scriptNext').onclick = () => playFrom((at + 1) % lines.length, loop);
   pick.onchange = () => showEpisode(pick.value);
-  el('scriptImport').onclick = () => file.click();
+  // Chrome 等瀏覽器可以從「文件」開始，並記住這裡上次用的資料夾；其他環境用一般選檔。
+  el('scriptImport').onclick = async () => {
+    if (!window.showOpenFilePicker) { file.click(); return; }
+    let files;
+    try {
+      const picked = await showOpenFilePicker({id:'drama-subtitles', startIn:'documents', multiple:true});
+      files = await Promise.all(picked.map(handle => handle.getFile()));
+    } catch (error) {
+      if (error.name !== 'AbortError') file.click();
+      return;
+    }
+    importChosen(files);
+  };
   el('scriptHelp').onclick = () => {
     const shown = list.querySelector('.script-empty');
     if (!shown) { list.prepend(guide()); list.scrollTop = 0; }
     else if (lines.length) shown.remove();
   };
-  file.onchange = async () => {
-    const files = [...file.files];
-    file.value = '';
+  async function importChosen(files) {
     if (!files.length) return;
     stopSpeech();
     status.textContent = '匯入中…';
     try { await importFiles(files); } catch { status.textContent = '匯入失敗，請再試一次'; }
+  }
+  file.onchange = () => {
+    const files = [...file.files];
+    file.value = '';
+    importChosen(files);
   };
   el('scriptDelete').onclick = async () => {
     if (!episode || !confirm('刪除 ' + episode + ' 的字幕？只刪除這台裝置瀏覽器裡的副本。')) return;
