@@ -22,8 +22,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>LanguageLearning</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>WKAppBoundDomains</key><array><string>mtt001.github.io</string></array>
@@ -32,6 +32,6 @@ PLIST
 swiftc -O main.swift -o "$APP/Contents/MacOS/LanguageLearning"
 codesign --force --sign - "$APP"
 mkdir -p "$DEST"
-rm -rf "$DEST/日劇日語學習室.app"
-ditto "$APP" "$DEST/日劇日語學習室.app"
-echo "Installed: $DEST/日劇日語學習室.app"
+rm -rf "$DEST/MT日劇日語學習室.app"
+ditto "$APP" "$DEST/MT日劇日語學習室.app"
+echo "Installed: $DEST/MT日劇日語學習室.app"
