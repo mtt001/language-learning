@@ -354,6 +354,7 @@
   </style>
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="words.css">
+<link rel="stylesheet" href="full-script.css">
 <link rel="stylesheet" href="narration.css?v=13">
 </head>
 <body class="min-h-screen py-4 px-2 sm:py-6 sm:px-4">
@@ -371,8 +372,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261226-171924</span></div>
-        <div>建置時間 2026-12-26 17:19:24（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261227-145754</span></div>
+        <div>建置時間 2026-12-27 14:57:54（台北）</div>
       </div>
     </section>
   </dialog>
@@ -395,6 +396,7 @@
         </select>
       </label>
       <button id="wordsButton" type="button" aria-haspopup="dialog">單字表</button>
+      <button id="scriptButton" type="button" aria-haspopup="dialog" hidden>完整台詞</button>
       <button id="resumeStudy" type="button"></button>
       <output id="progress"></output>
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
@@ -458,6 +460,26 @@
     <div id="wordGrid"></div>
     <section id="wordDetail" aria-live="polite" hidden></section>
     <section id="wordReview" hidden></section>
+  </dialog>
+  <dialog id="script" class="no-print" aria-labelledby="scriptTitle">
+    <div class="words-bar">
+      <h2 id="scriptTitle" class="word-title" tabindex="-1" autofocus>完整台詞</h2>
+      <select id="scriptEpisode" aria-label="選擇集數"></select>
+      <button id="scriptImport" type="button">匯入字幕檔</button>
+      <input id="scriptFile" type="file" multiple hidden>
+      <button id="scriptDelete" type="button">刪除此集</button>
+      <button id="closeScript" type="button" aria-label="關閉完整台詞">×</button>
+    </div>
+    <div class="words-bar word-player">
+      <button id="scriptPlay" type="button" aria-pressed="false">▶ 連續播放</button>
+      <button id="scriptStop" type="button" disabled>■ 停止</button>
+      <button id="scriptNext" type="button">下一句 →</button>
+      <label><span>語速</span><select id="scriptRate" aria-label="台詞朗讀語速"></select></label>
+      <label><span>重複</span><select id="scriptRepeat" aria-label="台詞重複次數"></select></label>
+      <output id="scriptProgress"></output>
+    </div>
+    <p id="scriptStatus" role="status"></p>
+    <div id="scriptList"></div>
   </dialog>
   <div class="study-tools no-print">
     <!-- 篇幅、功能按鈕與即時搜尋 -->
@@ -529,7 +551,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261226-171924 · 建置時間 2026-12-26 17:19:24（台北）
+    Build ID DXJA-20261227-145754 · 建置時間 2026-12-27 14:57:54（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1381,7 +1403,7 @@
         if (!match || match[1] <= document.getElementById('buildId').textContent.trim()) return;
         newerBuild = true;
         refreshButton.textContent = '↻ 更新';
-        if (el('narration').open || lessonDialog.open || el('words').open || utterance || document.hidden || searchInput.value || infoDialog.open) {
+        if (el('narration').open || lessonDialog.open || el('words').open || el('script').open || utterance || document.hidden || searchInput.value || infoDialog.open) {
           showToast('有新版，點右上角 ↻ 更新');
         } else refreshButton.click();
       } catch {
@@ -1835,6 +1857,7 @@
       current=null;
       try { localStorage.setItem('last-drama',c.key); } catch { el('saveWarning').hidden=false; }
       el('narOpen').hidden=c.key!=='dx'||!el('narOpen').onclick;
+      el('scriptButton').hidden=c.key!=='dx'||!el('scriptButton').onclick;
       course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
       searchInput.value=''; activeTab='all';
       partSelect.replaceChildren(new Option('全部 '+QUOTES.length+' 句','all'),
@@ -1948,6 +1971,7 @@
   <script src="common-words.js"></script>
   <script src="word-levels.js"></script>
   <script src="words.js"></script>
+  <script src="full-script.js"></script>
   <script src="narration.js?v=13"></script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+.player #scriptButton{padding:0 12px;background:#6b3fa0;white-space:nowrap}
+.player #scriptButton[hidden]{display:none}
+#script{margin:auto;padding:0;width:min(98vw,900px);max-width:none;height:96vh;height:96dvh;max-height:none;border-radius:18px;color:#142f4c;background:#edf6fc;box-shadow:0 20px 70px #0006}
+#script[open]{display:flex;flex-direction:column}
+#script::backdrop{background:#021428ad}
+#script button{cursor:pointer}
+#script button:disabled{opacity:.45;cursor:default}
+#script .words-bar{flex:none}
+#script .words-bar select{max-width:100%}
+#script .words-bar #closeScript{width:44px;padding:0;font-size:24px;background:none;margin-left:auto}
+#script #scriptPlay{background:#087466}
+#script #scriptStop{background:#8f1239}
+#script #scriptNext{border:1px solid #be3455}
+#scriptStatus{flex:none;padding:4px 12px;font-size:13px;color:#47657c;border-bottom:1px solid #cfdfeb}
+#scriptStatus:empty{display:none}
+#scriptList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 10px}
+.script-line{display:block;width:100%;text-align:left;margin-bottom:6px;padding:4px 12px 8px;border-radius:10px;background:white;border:1px solid #cfdfeb;content-visibility:auto;contain-intrinsic-size:auto 96px}
+.script-line[aria-current]{border-color:#078269;background:#effaf6}
+.script-line.playing{outline:3px solid #078269;outline-offset:-3px}
+.script-time{display:block;font-size:11px;color:#5b768c;font-variant-numeric:tabular-nums}
+.script-jp{display:block;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;font-size:19px;font-weight:700;line-height:2.15;color:#0b2040;word-break:break-word}
+#script rt{color:#225679}
+.script-label,#script .script-label rt{color:#7b8c9b;font-weight:500}
+.script-label{font-size:.8em}
+.script-zh{display:block;font-size:14px;line-height:1.5;color:#6b4a58}
+.script-empty{text-align:center;padding:48px 12px;line-height:2}
+@media(max-width:640px){
+  #script{width:100vw;height:100dvh;border-radius:0}
+  #script .words-bar .word-title{flex:1 1 70%}
+  #script .words-bar #closeScript{order:-1;margin-left:0}
+  .script-jp{font-size:17px}
+}
+@media print{#script{display:none!important}}
+/* iPad 會自動展開取得焦點的選單，所以開啟時焦點放在標題 */
+#scriptTitle:focus{outline:none}
