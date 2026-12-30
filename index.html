@@ -372,8 +372,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261227-154616</span></div>
-        <div>建置時間 2026-12-27 15:46:16（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20261230-173808</span></div>
+        <div>建置時間 2026-12-30 17:38:08（台北）</div>
       </div>
     </section>
   </dialog>
@@ -552,7 +552,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261227-154616 · 建置時間 2026-12-27 15:46:16（台北）
+    Build ID DXJA-20261230-173808 · 建置時間 2026-12-30 17:38:08（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -563,7 +563,7 @@
   <script src="courses.js"></script>
   <script src="doctor-more.js"></script>
   <script src="doctor-200.js"></script>
-  <script src="doctor-s4-preview.js?v=1"></script>
+  <script src="doctor-s4-preview.js?v=2"></script>
   <script>
     // =========================================================================
     // 篇章設定：第 1 篇是劇中台詞，其餘是延伸學習內容（201–400 的資料在 doctor-more.js）
@@ -1430,10 +1430,11 @@
 
     function getVisibleQuotes() {
       const query = searchInput.value.normalize('NFKC').trim().toLowerCase();
-      const episode = query.match(/\bs0*(\d+)\s*e0*(\d+)\b/);
+      const episode = query.match(/\bs0*(\d+)\s*e0*(\d+)/);
       const sourceEpisode = episode ? 'S' + Number(episode[1]) + 'E' + Number(episode[2]) : '';
-      const level = query.match(/\bn[1-5]\b/)?.[0];
-      const keyword = query.replace(episode?.[0] || '', '').replace(level || '', '').replace(/\s+/g, ' ').trim();
+      const rest = query.replace(episode?.[0] || '', ' ');
+      const level = rest.match(/\bn[1-5]\b/)?.[0];
+      const keyword = rest.replace(level || '', '').replace(/\s+/g, ' ').trim();
       const visible = QUOTES.filter(item => {
         if (activeTab !== 'all' && String(item.part) !== activeTab) return false;
         if (sourceEpisode && item.source?.split(' ')[0] !== sourceEpisode) return false;
