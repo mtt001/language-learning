@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 DEST="${1:-$HOME/Applications}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-APP="$WORK/日劇日語學習室.app"
+APP="$WORK/MT日劇日語學習室.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$WORK/AppIcon.iconset"
 for s in 16 32 128 256 512; do
   sips -z $s $s ../icons/icon-512.png --out "$WORK/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
@@ -16,8 +16,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>日劇日語學習室</string>
-  <key>CFBundleDisplayName</key><string>日劇日語學習室</string>
+  <key>CFBundleName</key><string>MT日劇日語學習室</string>
+  <key>CFBundleDisplayName</key><string>MT日劇日語學習室</string>
   <key>CFBundleIdentifier</key><string>io.github.mtt001.language-learning</string>
   <key>CFBundleExecutable</key><string>LanguageLearning</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
