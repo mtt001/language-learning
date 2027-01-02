@@ -310,7 +310,7 @@
     el('wordsRepeat').value = repeats.value;
     opened = true;
     el('wordsTitle').textContent = course.title + ' 單字表';
-    scope.replaceChildren(new Option('全部', 'all'), new Option('常用單字', 'common'), ...partOptions(p => '第 ' + p.part + (course.key === 'dx' ? ' 篇' : course.key === 'travel' ? ' 天' : course.key === 'unit02' ? ' 節' : ' 幕') + '（' + (p.short || p.range) + '）'));
+    scope.replaceChildren(new Option('全部', 'all'), new Option('常用單字', 'common'), ...partOptions(p => '第 ' + p.part + ' ' + partUnit(course) + '（' + (p.short || p.range) + '）'));
     scope.value = activeTab;
     search.value = '';
     status.value = 'all';

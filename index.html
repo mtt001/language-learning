@@ -372,8 +372,8 @@
       </div>
       <p id="shareStatus" class="mt-2 min-h-5 text-xs text-emerald-300" aria-live="polite"></p>
       <div class="mt-4 border-t border-slate-800 pt-3 text-[11px] leading-5 text-slate-400">
-        <div>Build ID：<span id="buildId">DXJA-20261230-173808</span></div>
-        <div>建置時間 2026-12-30 17:38:08（台北）</div>
+        <div>Build ID：<span id="buildId">DXJA-20270102-205504</span></div>
+        <div>建置時間 2027-01-02 20:55:04（台北）</div>
       </div>
     </section>
   </dialog>
@@ -556,7 +556,7 @@
   <main id="postersRoot" class="max-w-[1320px] mx-auto flex flex-col gap-8"></main>
 
   <footer class="no-print mx-auto mt-6 max-w-[1320px] border-t border-slate-800 px-2 py-3 text-center text-[10px] tracking-wide text-slate-500">
-    Build ID DXJA-20261230-173808 · 建置時間 2026-12-30 17:38:08（台北）
+    Build ID DXJA-20270102-205504 · 建置時間 2027-01-02 20:55:04（台北）
   </footer>
 
   <!-- 左下角浮動 Toast 通知 -->
@@ -1332,6 +1332,12 @@
       [/宿題/g, 'しゅくだい'],
       [/大切/g, 'たいせつ'],
       [/先に(?=行|休)/g, 'さきに'],
+      // 七天旅日
+      [/今入れますか/g, '今はいれますか'], // いれますか
+      [/切符/g, 'きっぷ'],
+      [/二杯/g, 'にはい'],
+      [/四十分/g, 'よんじゅっぷん'],
+      [/窓側/g, 'まどがわ'],
     ];
 
     function play(item, number = 1) {
@@ -1626,7 +1632,7 @@
           <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 text-xs font-semibold tracking-widest mb-3">
             <span>${course.title}</span>
             <span class="text-slate-600">|</span>
-            <span class="text-white">第 ${partMeta.part} 篇 / 共 ${PARTS.length} 篇</span>
+            <span class="text-white">第 ${partMeta.part} ${partUnit(course)} / 共 ${PARTS.length} ${partUnit(course)}</span>
           </div>
           <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight mb-3.5">
             ${course.title} · ${QUOTES.length} 句
@@ -1665,7 +1671,7 @@
         const footer = document.createElement('div');
         footer.className = 'mt-8 pt-5 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 font-medium';
         footer.innerHTML = `
-          <div>${course.title} · ${QUOTES.length} 句 · 【第 ${partMeta.part} 篇 / 共 ${PARTS.length} 篇】(${partMeta.range})</div>
+          <div>${course.title} · ${QUOTES.length} 句 · 【第 ${partMeta.part} ${partUnit(course)} / 共 ${PARTS.length} ${partUnit(course)}】(${partMeta.range})</div>
           <div class="text-slate-300 font-semibold">${partMeta.footerRight}</div>
         `;
 
@@ -1868,6 +1874,7 @@
       }
       return options;
     }
+    const partUnit = c => ({dx:'篇', travel:'天', unit02:'節'})[c.key] || '幕';
     function choose(c) {
       stopSpeech();
       current=null;
@@ -1877,7 +1884,7 @@
       course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
       searchInput.value=''; activeTab='all';
       partSelect.replaceChildren(new Option('全部 '+QUOTES.length+' 句','all'),
-        ...partOptions(p=>'第 '+p.part+(c.key==='dx'?' 篇 ':c.key==='travel'?' 天 ':c.key==='unit02'?' 節 ':' 幕 ')+p.range+(p.short?' '+p.short:'')));
+        ...partOptions(p=>'第 '+p.part+' '+partUnit(c)+' '+p.range+(p.short?' '+p.short:'')));
       el('courseTitle').textContent=c.title;
       const url=new URL(location.href);
       url.searchParams.set('drama',c.key);
