@@ -365,7 +365,7 @@
         <div><p class="text-xs font-semibold uppercase tracking-[0.18em] text-rose-300">日語學習 PWA</p><h2 id="infoTitle" class="mt-1 text-xl font-bold">日劇日語學習室</h2></div>
         <button id="closeInfoButton" type="button" aria-label="關閉" class="rounded-lg px-2 py-1 text-xl text-slate-300 hover:bg-slate-800">×</button>
       </div>
-      <p class="mt-3 text-sm leading-6 text-slate-300">選擇劇集，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 第 1 篇是劇中台詞。點「經典旁白」可聽 S4E7 片頭或片尾，可按「單句朗讀」反覆練習一句，或按「深入學習」查看解析。整段朗讀會讀完才重複。小字是字幕位置與日語級數（S1E1 00:53:50＝第 1 季第 1 集 53 分 50 秒；「？」＝未能確認），依 S1–S7 共 69 集的日文字幕（Jimaku、AJATT Subtitles／kitsunekko-mirror 所列 CC、SDH 字幕，2026-12-25 核對）逐集比對；沒有時間的句子依節目資料與劇評整理。中文、假名與級數為編輯整理，非字幕原文。其餘各篇是「延伸學習內容」，不是劇中台詞，或查不到出處。按「單字表」可點選每個單字聽發音、看原句，並依記憶程度複習。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
+      <p class="mt-3 text-sm leading-6 text-slate-300">選擇課程，點每句旁的書本深入學習。點「標記已學」才計入進度。Doctor-X 第 1 篇是劇中台詞。點「經典旁白」可聽 S4E7 片頭或片尾，可按「單句朗讀」反覆練習一句，或按「深入學習」查看解析。整段朗讀會讀完才重複。小字是字幕位置與日語級數（S1E1 00:53:50＝第 1 季第 1 集 53 分 50 秒；「？」＝未能確認），依 S1–S7 共 69 集的日文字幕（Jimaku、AJATT Subtitles／kitsunekko-mirror 所列 CC、SDH 字幕，2026-12-25 核對）逐集比對；沒有時間的句子依節目資料與劇評整理。中文、假名與級數為編輯整理，非字幕原文。其餘各篇是「延伸學習內容」，不是劇中台詞，或查不到出處。按「單字表」可點選每個單字聽發音、看原句，並依記憶程度複習。JLPT 為難度估計。進度保存在此裝置的瀏覽器，分享連結不含個人進度。按「連續播放」會依重複次數循環朗讀目前列表，按「停止」立即結束。把下面連結傳給朋友即可開啟；也可用 Safari「分享」→「加入主畫面」。</p>
       <div class="mt-4 flex gap-2">
         <input id="shareUrl" aria-label="分享網址" readonly class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200">
         <button id="copyShareUrl" type="button" class="shrink-0 rounded-xl bg-rose-600 px-3 py-2 text-sm font-bold text-white hover:bg-rose-500">Copy</button>
@@ -402,9 +402,13 @@
       <button id="refresh" aria-label="重新整理" title="重新整理">↻</button>
     </div>
   </header>
-  <section id="library" class="no-print" aria-label="劇集書架">
+  <section id="library" class="no-print" aria-label="課程書架">
     <div class="library-title"><h1>日劇日語學習室</h1><button id="narOpen" hidden aria-haspopup="dialog">▶ 經典旁白</button></div>
     <div id="shelf"><p id="loadNotice" role="status">正在載入教材… 若畫面停在這裡，請<a style="text-decoration:underline" href="./?refresh=restore">重新載入</a>。</p></div>
+    <details style="padding:6px 0 10px"><summary style="cursor:pointer">匯入 Unit 02 私人教材</summary>
+      <label>選取本機 HTML，僅存於這個瀏覽器 <input type="file" id="unitFile" accept=".html,text/html" style="max-width:100%"></label>
+      <p role="status" id="unitNotice"></p>
+    </details>
     <h2 id="courseTitle" class="sr-only"></h2>
     <div id="saveWarning" hidden role="alert">此瀏覽器無法儲存進度，本次紀錄只會保留到關閉網頁。</div>
   </section>
@@ -561,6 +565,8 @@
   </div>
 
   <script src="courses.js"></script>
+  <script src="travel.js"></script>
+  <script src="unit.js"></script>
   <script src="doctor-more.js"></script>
   <script src="doctor-200.js"></script>
   <script src="doctor-s4-preview.js?v=2"></script>
@@ -1798,6 +1804,14 @@
     const courses = [
       {key:'dx', title:'Doctor-X', subtitle:'劇中台詞＋延伸學習', image:'doctor-x.jpg',
        parts:doctorParts, quotes:arrangeDoctor([...DRAMA_QUOTES, ...RAW_QUOTES.map(row=>[...row, materials.dx[row[1]]]), ...moreQuotes].map(toQuote))},
+      ...(typeof privateCourses==='function' ? privateCourses() : []),
+      ...(typeof travelRows === 'undefined' ? [] : [{
+        key:'travel', title:'七天旅日', subtitle:'原創試讀 · 旅遊會話', image:'travel.svg',
+        parts:travelDays.map((short,i)=>({
+          part:i+1, short, themeClass:'theme-part-'+(i%4+1),
+          title:'第 '+(i+1)+' 天 · '+short, subtitle:'先問再聽，交換角色跟讀', footerRight:short
+        })), quotes:travelRows.map(toQuote)
+      }]),
       {key:'cafe',title:'雨宿咖啡館',subtitle:'原創短劇 · 咖啡店會話',image:'cafe.jpg',
        parts:['雨天初遇','再次相遇'].map((title,i)=>({
          part:i+1,themeClass:'theme-part-2',title:'第 '+(i+1)+' 幕 · '+title,
@@ -1863,7 +1877,7 @@
       course=c; PARTS=c.parts; QUOTES=c.quotes; learned=c.done;
       searchInput.value=''; activeTab='all';
       partSelect.replaceChildren(new Option('全部 '+QUOTES.length+' 句','all'),
-        ...partOptions(p=>'第 '+p.part+(c.key==='dx'?' 篇 ':' 幕 ')+p.range+(p.short?' '+p.short:'')));
+        ...partOptions(p=>'第 '+p.part+(c.key==='dx'?' 篇 ':c.key==='travel'?' 天 ':c.key==='unit02'?' 節 ':' 幕 ')+p.range+(p.short?' '+p.short:'')));
       el('courseTitle').textContent=c.title;
       const url=new URL(location.href);
       url.searchParams.set('drama',c.key);
@@ -1906,7 +1920,7 @@
       el('lessonName').textContent=titleText+' 深入學習';
       const body=el('lessonBody');
       body.innerHTML='<div class="level"></div><div class="jp-line" lang="ja">'+item.rubyHtml+'</div><p></p><button id="lineAudio">▶ 原句跟讀</button><button id="audioOff">■ 停止</button>';
-      body.firstChild.textContent='JLPT '+level+'（估計） · '+item.tag;
+      body.firstChild.textContent=(level?'JLPT '+level+'（估計） · ':'Unit 02 · ')+item.tag;
       body.querySelector('p').textContent=item.zh;
       if (item.source) {
         const note=document.createElement('p');
@@ -1917,7 +1931,7 @@
       for(const [label,value] of [['重點單字',vocab],['文法解析',grammar],['口語縮約',colloquialSteps],['使用情境',usage],['延伸例句',translation]]) {
         if (label==='口語縮約' && !value) continue;
         const title=document.createElement('h3');
-        title.textContent=label;
+        title.textContent=item.exercises && label==='延伸例句'?'同情境跟讀':label;
         body.append(title);
         if(label==='延伸例句') {
           const jp=document.createElement('div');
@@ -1942,6 +1956,13 @@
         }
       }
       const ex=document.createElement('button');ex.textContent='▶ 例句跟讀';body.append(ex);
+      for(const {no,prompt,answer} of item.exercises || []) {
+        const test=document.createElement('details');
+        const question=document.createElement('summary');
+        question.textContent='改寫 '+no+' · '+prompt+'（點看解答）';
+        test.append(question,document.createTextNode(answer));
+        body.append(test);
+      }
       el('lineAudio').onclick=()=>{stopSpeech();play(item)};
       ex.onclick=()=>{stopSpeech();play({...item,plainJp:getPlainJapanese(example)})};
       el('audioOff').onclick=stopSpeech;
