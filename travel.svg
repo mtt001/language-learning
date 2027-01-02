@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300">
+<rect width="800" height="300" fill="#ffc89b"/>
+<circle cx="115" cy="102" r="75" fill="#e35038"/>
+<path fill="#416183" d="M0 215 171 62h47l195 151z"/>
+<path fill="#fff5dc" d="M99 126 171 62h47l83 64-68-23 1 21-41-34-28 26-3-15z"/>
+<path fill="#18465b" d="M0 168q100 61 268-8t532 0v140H0z"/>
+<path fill="#2a8690" d="M0 198h800v102H0z"/>
+<path stroke="#ffda9c" stroke-width="5" d="M42 218h110m-82 14h136m-113 16h32"/>
+<path fill="none" stroke="#912e28" stroke-width="12" d="M55 292V130m77 0v162M23 155h142M13 119q80 21 162 0m-82 10v26"/>
+<path stroke="#302536" stroke-width="9" fill="none" d="M8 112q83 22 172 0"/>
+</svg>

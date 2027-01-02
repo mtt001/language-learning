@@ -50,3 +50,14 @@
  .lesson-controls{padding:8px 4px;gap:2px}
  #lessonBody{padding:15px}
 }
+
+@media(min-width:1000px){
+ #library #shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #library .tile{height:auto;min-height:112px;aspect-ratio:auto}
+ #library .tile>div{display:block}
+ #library .tile span{margin-top:3px}
+}
+@media(max-width:999px){
+ #shelf .tile:nth-child(3):last-child{grid-column:1/-1;aspect-ratio:auto}
+}
+@media(min-width:1000px){#library #shelf:has(.tile:nth-child(4)){grid-template-columns:1fr 1fr}}
